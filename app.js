@@ -2,9 +2,10 @@ const express = require('express');
 const app = express();
 
 const healthRoutes = require('./routes/health.routes');
+const brightnessRoutes = require('./routes/changeBrightness');
 
 app.use('/api', healthRoutes);
-
+app.use('/api/divoom', brightnessRoutes);
 
 
 
