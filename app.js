@@ -9,7 +9,33 @@ app.use(express.json());
 app.use('/api', healthRoutes);
 app.use('/api/divoom', brightnessRoutes);
 
+// Error middleware
+app.use((err, req, res, next) => {
+    if (err.name === 'ValidationError') {
+        console.error('[VALIDATION ERROR]', req.method, req.originalUrl, err.message);
 
+        return res.status(400).json({
+            name: 'Ошибка данных',
+            error: err.message,
+        });
+    }
+
+    if (err.isAxiosError) {
+        console.error('[DIVOOM API ERROR]', req.method, req.originalUrl, err.message);
+
+        return res.status(502).json({
+            name: 'Ошибка подключения к Divoom API',
+            error: err.message,
+        });
+    }
+
+    console.error('[INTERNAL ERROR]', req.method, req.originalUrl, err);
+
+    return res.status(500).json({
+        name: 'Внутренняя ошибка сервера',
+        error: 'Внутренняя ошибка сервера',
+    });
+});
 
 
 
