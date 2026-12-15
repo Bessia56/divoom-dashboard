@@ -4,12 +4,14 @@ const app = express();
 const healthRoutes = require('./routes/health.routes');
 const brightnessRoutes = require('./routes/changeBrightness');
 
+app.use(express.json());
+
 app.use('/api', healthRoutes);
 app.use('/api/divoom', brightnessRoutes);
 
 
 
-app.use(express.json());
+
 
 const PORT = process.env.PORT || 3000;
 
