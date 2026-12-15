@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 
-const { changeBrightness } = require("../services/divoom.service");
+const { changeBrightness } = require("../controllers/changeBrightness");
 
 
 router.post("/brightness", changeBrightness);
