@@ -6,6 +6,10 @@ const { DivoomClient, Screen } = require('divoom-api');
 const client = new DivoomClient('192.168.1.100');
 const screen = new Screen(client);
 
+const healthRoutes = require('./routes/health.routes');
+
+app.use('/api', healthRoutes);
+
 
 
 
