@@ -1,7 +1,7 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
 
-const { changeBrightness } = require("../controllers/changeBrightness");
+const { changeBrightness } = require('../controllers/changeBrightness');
 
 /**
  * Маршрут изменения яркости экрана Divoom.
@@ -11,6 +11,6 @@ const { changeBrightness } = require("../controllers/changeBrightness");
  * @returns {Object} 200 - Результат изменения яркости.
  * @returns {Object} 400 - Ошибка валидации.
  */
-router.post("/brightness", changeBrightness);
+router.post('/brightness', changeBrightness);
 
 module.exports = router;

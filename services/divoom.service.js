@@ -1,10 +1,10 @@
-const { DivoomClient, Screen } = require("divoom-api");
+const { DivoomClient, Screen } = require('divoom-api');
 
 /**
  * Экземпляр клиента для подключения к устройству Divoom.
  * @type {DivoomClient}
  */
-const client = new DivoomClient("192.168.1.41");
+const client = new DivoomClient('192.168.1.41');
 
 /**
  * Экземпляр класса Screen для управления экраном устройства.
@@ -19,7 +19,7 @@ const screen = new Screen(client);
  * @returns {Promise<*>} Результат выполнения команды устройства.
  */
 async function changeBrightness(brightness) {
-    return await screen.setBrightness(brightness);
+  return await screen.setBrightness(brightness);
 }
 
 /**
@@ -28,7 +28,7 @@ async function changeBrightness(brightness) {
  * @returns {Promise<*>} Результат выполнения команды устройства.
  */
 async function turnOn() {
-    return await screen.turnOn();
+  return await screen.turnOn();
 }
 
 /**
@@ -37,7 +37,7 @@ async function turnOn() {
  * @returns {Promise<*>} Результат выполнения команды устройства.
  */
 async function turnOff() {
-    return await screen.turnOff();
+  return await screen.turnOff();
 }
 
 /**
@@ -47,7 +47,7 @@ async function turnOff() {
  * @returns {Promise<*>} Результат выполнения команды устройства.
  */
 async function mirrorMode(mode) {
-    return await screen.setMirrorMode(mode);
+  return await screen.setMirrorMode(mode);
 }
 
 /**
@@ -57,7 +57,7 @@ async function mirrorMode(mode) {
  * @returns {Promise<*>} Результат выполнения команды устройства.
  */
 async function hourMode(mode) {
-    return await screen.setHourMode(mode);
+  return await screen.setHourMode(mode);
 }
 
 /**
@@ -68,7 +68,16 @@ async function hourMode(mode) {
  * @returns {Promise<*>} Результат выполнения команды устройства.
  */
 async function weatherLocation(longitude, latitude) {
-    return await screen.setWeatherLocation(longitude, latitude);
+  return await screen.setWeatherLocation(longitude, latitude);
 }
 
-module.exports = { client, screen, changeBrightness, turnOn, turnOff, mirrorMode, hourMode, weatherLocation };
+module.exports = {
+  client,
+  screen,
+  changeBrightness,
+  turnOn,
+  turnOff,
+  mirrorMode,
+  hourMode,
+  weatherLocation,
+};

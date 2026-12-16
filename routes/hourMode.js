@@ -1,7 +1,7 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
 
-const {hourMode} = require("../controllers/hourMode");
+const { hourMode } = require('../controllers/hourMode');
 
 /**
  * Маршрут изменения формата отображения времени.
@@ -11,6 +11,6 @@ const {hourMode} = require("../controllers/hourMode");
  * @returns {Object} 200 - Результат изменения формата времени.
  * @returns {Object} 400 - Ошибка валидации.
  */
-router.post("/screen/hour", hourMode);
+router.post('/screen/hour', hourMode);
 
 module.exports = router;

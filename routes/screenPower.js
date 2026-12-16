@@ -1,7 +1,7 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
 
-const { turnOn, turnOff } = require("../controllers/screenPower");
+const { turnOn, turnOff } = require('../controllers/screenPower');
 
 /**
  * Маршруты управления питанием экрана Divoom.
@@ -12,8 +12,7 @@ const { turnOn, turnOff } = require("../controllers/screenPower");
  * @route POST /api/divoom/screen/off
  * @returns {Object} 200 - Результат выключения экрана.
  */
-router.post("/screen/on", turnOn);
-router.post("/screen/off", turnOff);
-       
+router.post('/screen/on', turnOn);
+router.post('/screen/off', turnOff);
 
 module.exports = router;

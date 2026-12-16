@@ -1,4 +1,7 @@
-const { turnOn: powerOn, turnOff: powerOff } = require("../services/divoom.service"); 
+const {
+  turnOn: powerOn,
+  turnOff: powerOff,
+} = require('../services/divoom.service');
 
 /**
  * Контроллер включения экрана Divoom.
@@ -14,8 +17,8 @@ const { turnOn: powerOn, turnOff: powerOff } = require("../services/divoom.servi
  * @module controllers/screenPower
  */
 async function turnOn(req, res) {
-    const result = await powerOn();
-    res.status(200).json(result);
+  const result = await powerOn();
+  res.status(200).json(result);
 }
 
 /**
@@ -30,9 +33,8 @@ async function turnOn(req, res) {
  * @throws {Error} Передаёт ошибку в централизованный обработчик ошибок.
  */
 async function turnOff(req, res) {
-    const result = await powerOff();
-    res.status(200).json(result);
+  const result = await powerOff();
+  res.status(200).json(result);
 }
-
 
 module.exports = { turnOn, turnOff };
