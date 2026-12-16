@@ -1,6 +1,19 @@
 const { weatherLocation: setWeatherLocation } = require("../services/divoom.service");
 
-
+/**
+ * Контроллер изменения географического положения устройства.
+ *
+ * Получает долготу и широту из тела запроса,
+ * проверяет допустимые диапазоны координат и передаёт их в сервис.
+ *
+ * @param {import('express').Request} req - HTTP-запрос.
+ * @param {import('express').Response} res - HTTP-ответ.
+ * @returns {Promise<void>} Отправляет результат изменения местоположения.
+ *
+ * @throws {Error} Передаёт ошибку в централизованный обработчик ошибок.
+ *
+ * @module controllers/weatherLocation
+ */
 async function weatherLocation(req, res) {
     const { longitude, latitude } = req.body;
 

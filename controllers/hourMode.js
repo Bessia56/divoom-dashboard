@@ -1,5 +1,19 @@
 const { hourMode: setHourMode } = require("../services/divoom.service");
 
+/**
+ * Контроллер изменения формата отображения времени.
+ *
+ * Получает режим отображения времени из тела запроса,
+ * проверяет допустимое значение и передаёт его в сервис.
+ *
+ * @param {import('express').Request} req - HTTP-запрос.
+ * @param {import('express').Response} res - HTTP-ответ.
+ * @returns {Promise<void>} Отправляет результат изменения формата времени.
+ *
+ * @throws {Error} Передаёт ошибку в централизованный обработчик ошибок.
+ *
+ * @module controllers/hourMode
+ */
 async function hourMode(req, res) {
     const { mode } = req.body;
 
