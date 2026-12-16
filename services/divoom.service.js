@@ -1,11 +1,25 @@
 const { DivoomClient, Screen } = require("divoom-api");
 
-const client = new DivoomClient("192.168.1.100");
+const client = new DivoomClient("192.168.1.41");
 const screen = new Screen(client);
 
 async function changeBrightness(brightness) {
-    return screen.changeBrightness(brightness);
-
+    return await screen.setBrightness(brightness);
 }
 
-module.exports = { client, screen, changeBrightness };
+async function turnOn() {
+    return await screen.turnOn();
+}
+
+async function turnOff() {
+    return await screen.turnOff();
+}
+
+async function mirrorMode(mode) {
+    return await screen.setMirrorMode(mode);
+}
+
+async function hourMode(mode) {
+    return await screen.setHourMode(mode);
+}
+module.exports = { client, screen, changeBrightness, turnOn, turnOff, mirrorMode, hourMode };
