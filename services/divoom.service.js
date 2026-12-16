@@ -22,4 +22,9 @@ async function mirrorMode(mode) {
 async function hourMode(mode) {
     return await screen.setHourMode(mode);
 }
-module.exports = { client, screen, changeBrightness, turnOn, turnOff, mirrorMode, hourMode };
+
+async function weatherLocation(longitude, latitude) {
+    return await screen.setWeatherLocation(longitude, latitude);
+}
+
+module.exports = { client, screen, changeBrightness, turnOn, turnOff, mirrorMode, hourMode, weatherLocation };
