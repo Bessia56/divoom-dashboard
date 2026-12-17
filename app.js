@@ -8,6 +8,7 @@ const mirrorModeRoutes = require('./routes/mirrorMode');
 const hourModeRoutes = require('./routes/hourMode');
 const weatherLocationRoutes = require('./routes/weatherLocation');
 const customDisplayRoutes = require('./routes/customDisplay.routes');
+const layoutRoutes = require('./routes/layout.routes');
 
 app.use(express.json());
 
@@ -18,6 +19,7 @@ app.use('/api/divoom', mirrorModeRoutes);
 app.use('/api/divoom', hourModeRoutes);
 app.use('/api/divoom', weatherLocationRoutes);
 app.use('/api/divoom', customDisplayRoutes);
+app.use('/api/divoom', layoutRoutes);
 
 // Error middleware
 app.use((err, req, res, next) => {
