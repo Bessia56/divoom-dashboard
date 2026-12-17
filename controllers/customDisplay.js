@@ -1,4 +1,3 @@
-
 const { sendCustomDisplay } = require('../services/divoom.service');
 
 /**
