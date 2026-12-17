@@ -1,14 +1,13 @@
 const {
-    DivoomClient,
-    Screen,
-    CustomDisplay,
-    DisplayLayout,
+  DivoomClient,
+  Screen,
+  CustomDisplay,
+  DisplayLayout,
 } = require('divoom-api');
 const { randomUUID } = require('crypto');
 
 const customDisplay = new CustomDisplay();
 const layouts = new Map();
-
 
 /**
  * Экземпляр клиента для подключения к устройству Divoom.
@@ -88,13 +87,13 @@ async function weatherLocation(longitude, latitude) {
  * @returns {string} Уникальный идентификатор созданного макета.
  */
 function createLayout(backgroundUrl) {
-    const layoutId = randomUUID();
+  const layoutId = randomUUID();
 
-    const layout = new DisplayLayout(client, backgroundUrl);
+  const layout = new DisplayLayout(client, backgroundUrl);
 
-    layouts.set(layoutId, layout);
+  layouts.set(layoutId, layout);
 
-    return layoutId;
+  return layoutId;
 }
 
 /**
@@ -105,11 +104,11 @@ function createLayout(backgroundUrl) {
  * @throws {Error} Если макет с указанным ID не найден.
  */
 function deleteLayout(layoutId) {
-    if (!layouts.has(layoutId)) {
-        throw new Error(`Layout with id ${layoutId} not found`);
-    }
+  if (!layouts.has(layoutId)) {
+    throw new Error(`Layout with id ${layoutId} not found`);
+  }
 
-    return layouts.delete(layoutId);
+  return layouts.delete(layoutId);
 }
 
 /**
@@ -120,30 +119,47 @@ function deleteLayout(layoutId) {
  * @throws {Error} Если макет с указанным ID не найден.
  */
 function getLayout(layoutId) {
-    const layout = layouts.get(layoutId);
+  const layout = layouts.get(layoutId);
 
-    if (!layout) {
-        throw new Error(`Layout with id ${layoutId} not found`);
-    }
+  if (!layout) {
+    throw new Error(`Layout with id ${layoutId} not found`);
+  }
 
-    return layout;
+  return layout;
 }
 
+/**
+ * Добавляет элемент в указанный макет.
+ *
+ * @param {DisplayElement} element - Элемент для добавления.
+ * @param {string} layoutId - Идентификатор макета.
+ * @returns {void}
+ * @throws {Error} Если макет с указанным ID не найден.
+ */
+function customDisplayAdd(element, layoutId) {
+  const layout = layouts.get(layoutId);
 
+  if (!layout) {
+    throw new Error(`Layout with id ${layoutId} not found`);
+  }
+
+  layout.add(element);
+}
 
 module.exports = {
-    client,
-    screen,
-    customDisplay,
-    DisplayLayout,
-    layouts,
-    changeBrightness,
-    turnOn,
-    turnOff,
-    mirrorMode,
-    hourMode,
-    weatherLocation,
-    createLayout,
-    deleteLayout,
-    getLayout
+  client,
+  screen,
+  customDisplay,
+  DisplayLayout,
+  layouts,
+  changeBrightness,
+  turnOn,
+  turnOff,
+  mirrorMode,
+  hourMode,
+  weatherLocation,
+  createLayout,
+  deleteLayout,
+  getLayout,
+  customDisplayAdd,
 };
