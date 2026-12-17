@@ -127,62 +127,61 @@ function getLayout(layoutId) {
 
   return layout;
 }
-
 /**
- * Создаёт элемент указанного типа и добавляет его в макет.
+ * Создаёт элемент дисплея указанного типа.
  *
- * @param {string} layoutId - Идентификатор макета.
  * @param {string} type - Тип элемента.
- * @param {string} key - Уникальный ключ элемента внутри макета.
- * @param {Object} options - Параметры отображения элемента.
- * @returns {Promise<DisplayElement>} Созданный элемент.
- * @throws {Error} Если макет не найден или указан неизвестный тип элемента.
+ * @param {string} key - Уникальный ключ элемента.
+ * @param {Object} options - Параметры элемента.
+ * @returns {Promise<DisplayElement>}
  */
-async function addLayoutElement(layoutId, type, key, options) {
-  const layout = getLayout(layoutId);
-
-  let element;
-
+async function createDisplayElement(type, key, options) {
   switch (type) {
     case 'Text':
-      element = await customDisplay.showText(key, options.text, options);
-      break;
+      return customDisplay.showText(key, options.text, options);
 
     case 'Image':
-      element = await customDisplay.showImage(key, options.url, options);
-      break;
+      return customDisplay.showImage(key, options.url, options);
 
     case 'Time':
-      element = await customDisplay.showTime(key, options);
-      break;
+      return customDisplay.showTime(key, options);
 
     case 'Mday':
-      element = await customDisplay.showMday(key, options);
-      break;
+      return customDisplay.showMday(key, options);
 
     case 'MonYear':
-      element = await customDisplay.showMonYear(key, options);
-      break;
+      return customDisplay.showMonYear(key, options);
 
     case 'Week':
-      element = await customDisplay.showWeek(key, options);
-      break;
+      return customDisplay.showWeek(key, options);
 
     case 'Temperature':
-      element = await customDisplay.showTemperature(key, options);
-      break;
+      return customDisplay.showTemperature(key, options);
 
     case 'Weather':
-      element = await customDisplay.showWeather(key, options);
-      break;
+      return customDisplay.showWeather(key, options);
 
     case 'NetData':
-      element = await customDisplay.showNetData(key, options);
-      break;
+      return customDisplay.showNetData(key, options);
 
     default:
       throw new Error(`Unknown display element type: ${type}`);
   }
+}
+
+/**
+ * Добавляет элемент в существующий макет.
+ *
+ * @param {string} layoutId - ID макета.
+ * @param {string} type - Тип элемента.
+ * @param {string} key - Уникальный ключ элемента.
+ * @param {Object} options - Параметры элемента.
+ * @returns {Promise<Object>}
+ */
+async function addLayoutElement(layoutId, type, key, options) {
+  const layout = getLayout(layoutId);
+
+  const element = await createDisplayElement(type, key, options);
 
   layout.add(element);
 
@@ -201,22 +200,47 @@ async function sendLayout(layoutId) {
   return await layout.send();
 }
 
+/**
+ * Создаёт и отправляет готовую композицию на дисплей.
+ *
+ * @param {string} backgroundUrl - URL фонового изображения.
+ * @param {Array<Object>} elements - Массив элементов дисплея.
+ * @returns {Promise<Object>}
+ */
+async function sendCustomDisplay(backgroundUrl, elements) {
+  const layout = new DisplayLayout(client, backgroundUrl);
+
+  for (const item of elements) {
+    const element = await createDisplayElement(
+      item.type,
+      item.key,
+      item.options,
+    );
+
+    layout.add(element);
+  }
+
+  return await layout.send();
+}
+
 module.exports = {
   client,
   screen,
   customDisplay,
   DisplayLayout,
   layouts,
+
   changeBrightness,
   turnOn,
   turnOff,
   mirrorMode,
   hourMode,
   weatherLocation,
+
   createLayout,
   deleteLayout,
   getLayout,
-  customDisplayAdd,
   addLayoutElement,
   sendLayout,
+  sendCustomDisplay,
 };
