@@ -1,4 +1,15 @@
-const { DivoomClient, Screen } = require('divoom-api');
+const {
+    DivoomClient,
+    Screen,
+    CustomDisplay,
+    DisplayLayout,
+} = require('divoom-api');
+const { randomUUID } = require('crypto');
+
+const customDisplay = new CustomDisplay();
+const layouts = new Map();
+
+const { randomUUID } = require('crypto');
 
 /**
  * Экземпляр клиента для подключения к устройству Divoom.
@@ -71,13 +82,33 @@ async function weatherLocation(longitude, latitude) {
   return await screen.setWeatherLocation(longitude, latitude);
 }
 
+/**
+ * Создаёт новый макет для устройства Divoom.
+ *
+ * @param {string} backgroundUrl - URL фонового изображения.
+ * @returns {string} Уникальный идентификатор созданного макета.
+ */
+function createLayout(backgroundUrl) {
+    const layoutId = randomUUID();
+
+    const layout = new DisplayLayout(client, backgroundUrl);
+
+    layouts.set(layoutId, layout);
+
+    return layoutId;
+}
+
 module.exports = {
-  client,
-  screen,
-  changeBrightness,
-  turnOn,
-  turnOff,
-  mirrorMode,
-  hourMode,
-  weatherLocation,
+    client,
+    screen,
+    customDisplay,
+    DisplayLayout,
+    layouts,
+    changeBrightness,
+    turnOn,
+    turnOff,
+    mirrorMode,
+    hourMode,
+    weatherLocation,
+    createLayout,
 };
