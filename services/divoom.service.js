@@ -146,6 +146,67 @@ function customDisplayAdd(element, layoutId) {
   layout.add(element);
 }
 
+/**
+ * Создаёт элемент указанного типа и добавляет его в макет.
+ *
+ * @param {string} layoutId - Идентификатор макета.
+ * @param {string} type - Тип элемента.
+ * @param {string} key - Уникальный ключ элемента внутри макета.
+ * @param {Object} options - Параметры отображения элемента.
+ * @returns {Promise<DisplayElement>} Созданный элемент.
+ * @throws {Error} Если макет не найден или указан неизвестный тип элемента.
+ */
+async function addLayoutElement(layoutId, type, key, options) {
+  const layout = getLayout(layoutId);
+
+  let element;
+
+  switch (type) {
+    case 'Text':
+      element = await customDisplay.showText(key, options.text, options);
+      break;
+
+    case 'Image':
+      element = await customDisplay.showImage(key, options.url, options);
+      break;
+
+    case 'Time':
+      element = await customDisplay.showTime(key, options);
+      break;
+
+    case 'Mday':
+      element = await customDisplay.showMday(key, options);
+      break;
+
+    case 'MonYear':
+      element = await customDisplay.showMonYear(key, options);
+      break;
+
+    case 'Week':
+      element = await customDisplay.showWeek(key, options);
+      break;
+
+    case 'Temperature':
+      element = await customDisplay.showTemperature(key, options);
+      break;
+
+    case 'Weather':
+      element = await customDisplay.showWeather(key, options);
+      break;
+
+    case 'NetData':
+      element = await customDisplay.showNetData(key, options);
+      break;
+
+    default:
+      throw new Error(`Unknown display element type: ${type}`);
+  }
+
+  layout.add(element);
+
+  return element;
+}
+
 module.exports = {
   client,
   screen,
@@ -162,4 +223,5 @@ module.exports = {
   deleteLayout,
   getLayout,
   customDisplayAdd,
+  addLayoutElement,
 };
