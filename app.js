@@ -9,7 +9,6 @@ const hourModeRoutes = require('./routes/hourMode');
 const weatherLocationRoutes = require('./routes/weatherLocation');
 const customDisplayRoutes = require('./routes/customDisplay.routes');
 
-
 app.use(express.json());
 
 app.use('/api', healthRoutes);
