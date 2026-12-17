@@ -1,17 +1,24 @@
 const express = require('express');
 const router = express.Router();
 
-const { customDisplay } = require('../controllers/customDisplay.controller');
+const {
+  createLayoutController,
+  sendLayoutController,
+  deleteLayoutController,
+} = require('../controllers/layout');
 
-/**
- * Маршрут создания и отправки пользовательского экрана Divoom.
- *
- * @route POST /api/divoom/custom-display
- * @param {string} backgroundUrl - URL фонового изображения.
- * @param {Array} elements - массив элементов пользовательского экрана.
- * @returns {Object} Результат отправки пользовательского экрана.
- */
+const { addLayoutElementController } = require('../controllers/layoutElement');
 
-router.post('/custom-display', customDisplay);
+// Создание макета
+router.post('/layout', createLayoutController);
+
+// Добавление элемента в макет
+router.post('/layout/:layoutId/elements', addLayoutElementController);
+
+// Отправка макета на устройство
+router.post('/layout/:layoutId/send', sendLayoutController);
+
+// Удаление макета
+router.delete('/layout/:layoutId', deleteLayoutController);
 
 module.exports = router;
