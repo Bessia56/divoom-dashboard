@@ -9,7 +9,6 @@ const { randomUUID } = require('crypto');
 const customDisplay = new CustomDisplay();
 const layouts = new Map();
 
-const { randomUUID } = require('crypto');
 
 /**
  * Экземпляр клиента для подключения к устройству Divoom.
@@ -83,7 +82,7 @@ async function weatherLocation(longitude, latitude) {
 }
 
 /**
- * Создаёт новый макет для устройства Divoom.
+ * Создаёт новый макет и сохраняет его во временном хранилище.
  *
  * @param {string} backgroundUrl - URL фонового изображения.
  * @returns {string} Уникальный идентификатор созданного макета.
@@ -98,6 +97,40 @@ function createLayout(backgroundUrl) {
     return layoutId;
 }
 
+/**
+ * Удаляет макет из временного хранилища.
+ *
+ * @param {string} layoutId - Уникальный идентификатор макета.
+ * @returns {boolean} Результат удаления.
+ * @throws {Error} Если макет с указанным ID не найден.
+ */
+function deleteLayout(layoutId) {
+    if (!layouts.has(layoutId)) {
+        throw new Error(`Layout with id ${layoutId} not found`);
+    }
+
+    return layouts.delete(layoutId);
+}
+
+/**
+ * Получает макет из временного хранилища по его идентификатору.
+ *
+ * @param {string} layoutId - Уникальный идентификатор макета.
+ * @returns {DisplayLayout} Экземпляр класса DisplayLayout.
+ * @throws {Error} Если макет с указанным ID не найден.
+ */
+function getLayout(layoutId) {
+    const layout = layouts.get(layoutId);
+
+    if (!layout) {
+        throw new Error(`Layout with id ${layoutId} not found`);
+    }
+
+    return layout;
+}
+
+
+
 module.exports = {
     client,
     screen,
@@ -111,4 +144,6 @@ module.exports = {
     hourMode,
     weatherLocation,
     createLayout,
+    deleteLayout,
+    getLayout
 };
