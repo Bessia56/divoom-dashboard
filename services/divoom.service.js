@@ -207,6 +207,18 @@ async function addLayoutElement(layoutId, type, key, options) {
   return element;
 }
 
+/**
+ * Отправляет сохранённый макет на устройство Divoom.
+ *
+ * @param {string} layoutId - Идентификатор макета.
+ * @returns {Promise<*>} Результат отправки макета.
+ */
+async function sendLayout(layoutId) {
+  const layout = getLayout(layoutId);
+
+  return await layout.send();
+}
+
 module.exports = {
   client,
   screen,
@@ -224,4 +236,5 @@ module.exports = {
   getLayout,
   customDisplayAdd,
   addLayoutElement,
+  sendLayout,
 };
