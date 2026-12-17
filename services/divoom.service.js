@@ -129,24 +129,6 @@ function getLayout(layoutId) {
 }
 
 /**
- * Добавляет элемент в указанный макет.
- *
- * @param {DisplayElement} element - Элемент для добавления.
- * @param {string} layoutId - Идентификатор макета.
- * @returns {void}
- * @throws {Error} Если макет с указанным ID не найден.
- */
-function customDisplayAdd(element, layoutId) {
-  const layout = layouts.get(layoutId);
-
-  if (!layout) {
-    throw new Error(`Layout with id ${layoutId} not found`);
-  }
-
-  layout.add(element);
-}
-
-/**
  * Создаёт элемент указанного типа и добавляет его в макет.
  *
  * @param {string} layoutId - Идентификатор макета.
