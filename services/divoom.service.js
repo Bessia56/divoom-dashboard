@@ -223,6 +223,29 @@ async function sendCustomDisplay(backgroundUrl, elements) {
   return await layout.send();
 }
 
+/**
+ * Обновляет параметры существующего элемента макета.
+ *
+ * @param {string} layoutId - ID макета.
+ * @param {string} key - Ключ элемента.
+ * @param {Object} options - Параметры для обновления.
+ * @returns {Object} Обновлённый элемент.
+ * @throws {Error} Если макет или элемент не найдены.
+ */
+function updateLayoutElement(layoutId, key, options) {
+  const layout = getLayout(layoutId);
+
+  const element = layout.find(key);
+
+  if (!element) {
+    throw new Error(`Element with key ${key} not found in layout ${layoutId}`);
+  }
+
+  element.update(options);
+
+  return element;
+}
+
 module.exports = {
   client,
   screen,
@@ -243,4 +266,5 @@ module.exports = {
   addLayoutElement,
   sendLayout,
   sendCustomDisplay,
+  updateLayoutElement,
 };
