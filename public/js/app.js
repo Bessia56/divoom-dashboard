@@ -9,12 +9,11 @@ import {
 } from './api.js';
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Создаём контейнер для уведомлений
+  // Контейнер уведомлений
   const notificationContainer = document.createElement('div');
   notificationContainer.className = 'notification-container';
   document.body.appendChild(notificationContainer);
 
-  // Показываем уведомление
   function showNotification(message, type = 'success') {
     const notification = document.createElement('div');
 
@@ -23,7 +22,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     notificationContainer.appendChild(notification);
 
-    // Удаляем уведомление через 3 секунды
     setTimeout(() => {
       notification.classList.add('notification-hide');
 
@@ -33,14 +31,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 3000);
   }
 
-  // Выполнение действия с обработкой ошибок
   async function runAction(action, successMessage) {
     try {
       await action();
       showNotification(successMessage, 'success');
+      return true;
     } catch (error) {
       console.error(error);
       showNotification(error.message || 'Произошла ошибка', 'error');
+      return false;
     }
   }
 
@@ -75,15 +74,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const turnOnButton = document.getElementById('turn-on');
   const turnOffButton = document.getElementById('turn-off');
 
-  if (turnOnButton) {
-    turnOnButton.addEventListener('click', () => {
-      runAction(turnOn, 'Экран включён');
-    });
-  }
+  if (turnOnButton && turnOffButton) {
+    turnOnButton.addEventListener('click', async () => {
+      const success = await runAction(turnOn, 'Экран включён');
 
-  if (turnOffButton) {
-    turnOffButton.addEventListener('click', () => {
-      runAction(turnOff, 'Экран выключен');
+      if (success) {
+        turnOnButton.classList.add('active');
+        turnOffButton.classList.remove('active');
+      }
+    });
+
+    turnOffButton.addEventListener('click', async () => {
+      const success = await runAction(turnOff, 'Экран выключен');
+
+      if (success) {
+        turnOffButton.classList.add('active');
+        turnOnButton.classList.remove('active');
+      }
     });
   }
 
