@@ -1,5 +1,6 @@
 const express = require('express');
 const app = express();
+const path = require('path');
 
 const healthRoutes = require('./routes/health.routes');
 const brightnessRoutes = require('./routes/changeBrightness');
@@ -11,6 +12,7 @@ const customDisplayRoutes = require('./routes/customDisplay.routes');
 const layoutRoutes = require('./routes/layout.routes');
 
 app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/api', healthRoutes);
 app.use('/api/divoom', brightnessRoutes);

@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 
-const { setMirrorMode } = require('../controllers/mirrorMode');
+const { mirrorMode } = require('../controllers/mirrorMode');
 
 /**
  * Маршрут управления зеркальным режимом экрана.
@@ -11,6 +11,6 @@ const { setMirrorMode } = require('../controllers/mirrorMode');
  * @returns {Object} 200 - Результат изменения режима.
  * @returns {Object} 400 - Ошибка валидации.
  */
-router.post('/screen/mirror', setMirrorMode);
+router.post('/screen/mirror', mirrorMode);
 
 module.exports = router;
