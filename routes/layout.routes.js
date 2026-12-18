@@ -7,14 +7,18 @@ const {
   deleteLayoutController,
 } = require('../controllers/layout');
 
-const { addLayoutElementController } = require('../controllers/layoutElement');
+const {
+  addLayoutElementController,
+  updateLayoutElementController,
+} = require('../controllers/layoutElement');
 
 // Создание макета
 router.post('/layout', createLayoutController);
 
 // Добавление элемента в макет
 router.post('/layout/:layoutId/elements', addLayoutElementController);
-
+// Обновление элемента макета
+router.patch('/layout/:layoutId/elements/:key', updateLayoutElementController);
 // Отправка макета на устройство
 router.post('/layout/:layoutId/send', sendLayoutController);
 
