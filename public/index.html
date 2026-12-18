@@ -290,55 +290,58 @@
           </div>
         </section>
 
-        <!-- Редактор -->
+        <!-- Редактор макетов -->
         <section class="editor-section section-block" id="editor">
-          <div class="editor-panel">
-            <div class="editor-content">
-              <p class="section-label">
-                <span class="label-line"></span>
-                CUSTOM DISPLAY
-              </p>
-
-              <h2>Создавай своё.</h2>
-
-              <p>
-                Собственные композиции, изображения и оформление дисплея. Здесь
-                начинается твоя творческая часть.
-              </p>
-
-              <span class="editor-status">
-                <span class="status-dot-pink"></span>
-                Редактор готовится к запуску
-              </span>
+          <div class="section-heading editor-heading">
+            <div>
+              <p class="section-label"><span class="label-line"></span>CUSTOM DISPLAY</p>
+              <h2>Редактор макетов</h2>
+              <p class="section-description">Создавай собственные композиции для Divoom Times Frame.</p>
             </div>
+            <div class="heading-decoration"><span>EDITOR</span><span class="heading-line"></span><span>800 × 1280</span></div>
+          </div>
 
-            <div class="editor-visual">
-              <div class="editor-window">
-                <div class="editor-window-top">
-                  <span></span>
-                  <span></span>
-                  <span></span>
-                </div>
+          <div class="editor-layout">
+            <aside class="editor-sidebar-panel">
+              <section class="editor-card">
+                <div class="editor-card-heading"><div><h3>Настройки макета</h3><p>Сначала выбери фоновое изображение.</p></div></div>
+                <label class="editor-label" for="background-url">Ссылка на изображение</label>
+                <input class="editor-input" type="url" id="background-url" placeholder="https://example.com/image.jpg">
+                <button class="editor-action secondary-action" type="button" id="use-background-url">Использовать ссылку</button>
+                <div class="editor-or"><span>или</span></div>
+                <label class="editor-label" for="background-file">Загрузить с компьютера</label>
+                <label class="upload-dropzone" for="background-file">
+                  <span class="upload-plus">＋</span><strong>Выбрать изображение</strong><small>JPG, PNG или WEBP · до 10 МБ</small>
+                </label>
+                <input class="visually-hidden" type="file" id="background-file" accept="image/jpeg,image/png,image/webp">
+                <p class="selected-file-name" id="selected-file-name">Файл не выбран</p>
+                <button class="editor-action create-action" type="button" id="create-layout" disabled>Создать макет</button>
+                <button class="editor-action secondary-action" type="button" id="send-layout" disabled>Отправить на устройство</button>
+                <button class="editor-text-action" type="button" id="delete-layout" disabled>Удалить макет</button>
+                <p class="layout-status" id="layout-status" aria-live="polite">Изображение не выбрано.</p>
+              </section>
 
-                <div class="editor-window-body">
-                  <div class="editor-sidebar">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                  </div>
+              <section class="editor-card tools-card">
+                <div class="editor-card-heading"><div><h3>Элементы</h3><p>Добавляй компоненты в макет.</p></div></div>
+                <div class="editor-tools" id="editor-tools"></div>
+              </section>
 
-                  <div class="editor-canvas">
-                    <div class="canvas-sun"></div>
-                    <div class="canvas-mountain mountain-one"></div>
-                    <div class="canvas-mountain mountain-two"></div>
-                    <div class="canvas-ground"></div>
-                  </div>
+              <section class="editor-card properties-card">
+                <div class="editor-card-heading"><div><h3>Свойства элемента</h3><p>Настрой выбранный компонент.</p></div></div>
+                <div id="element-properties"><p class="empty-properties">Выбери элемент на рабочей области.</p></div>
+              </section>
+            </aside>
+
+            <section class="editor-workspace-card">
+              <div class="workspace-heading"><div><h3>Рабочая область</h3><p id="workspace-caption">Фоновое изображение не выбрано</p></div><span>800 × 1280</span></div>
+              <div class="workspace-stage">
+                <div class="editor-canvas" id="editor-canvas">
+                  <img class="canvas-background" id="background-preview" alt="Предпросмотр фона" hidden>
+                  <div class="canvas-placeholder" id="canvas-placeholder"><span class="placeholder-icon">▧</span><strong>Здесь появится твой макет</strong><small>Выбери изображение, чтобы начать</small></div>
                 </div>
               </div>
-
-              <div class="editor-decoration"></div>
-            </div>
+              <p class="workspace-hint">Перетаскивай элементы мышью, чтобы изменить их положение. Размеры и оформление настраиваются слева.</p>
+            </section>
           </div>
         </section>
       </main>
