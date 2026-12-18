@@ -1,4 +1,7 @@
-const { addLayoutElement } = require('../services/divoom.service');
+const {
+  addLayoutElement,
+  updateLayoutElement,
+} = require('../services/divoom.service');
 
 /**
  * Добавляет элемент в макет дисплея.

@@ -10,6 +10,7 @@ const hourModeRoutes = require('./routes/hourMode');
 const weatherLocationRoutes = require('./routes/weatherLocation');
 const customDisplayRoutes = require('./routes/customDisplay.routes');
 const layoutRoutes = require('./routes/layout.routes');
+const uploadRoutes = require('./routes/upload.routes');
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
@@ -22,6 +23,7 @@ app.use('/api/divoom', hourModeRoutes);
 app.use('/api/divoom', weatherLocationRoutes);
 app.use('/api/divoom', customDisplayRoutes);
 app.use('/api/divoom', layoutRoutes);
+app.use('/api/divoom', uploadRoutes);
 
 // Error middleware
 app.use((err, req, res, next) => {
@@ -52,7 +54,11 @@ app.use((err, req, res, next) => {
       error: err.message,
     });
   }
-
+  if (err.status === 400) {
+    return res.status(400).json({
+      error: err.message,
+    });
+  }
   console.error('[INTERNAL ERROR]', req.method, req.originalUrl, err);
 
   return res.status(500).json({
