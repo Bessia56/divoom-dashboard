@@ -1,4 +1,3 @@
-
 /* ========================================
    TIMESFRAME STUDIO
    New visual identity
@@ -36,10 +35,9 @@
   --radius-large: 30px;
   --radius-button: 12px;
 
-  --font-main: "DM Sans", sans-serif;
-  --font-heading: "Manrope", sans-serif;
+  --font-main: 'DM Sans', sans-serif;
+  --font-heading: 'Manrope', sans-serif;
 }
-
 
 /* ---------- Базовые стили ---------- */
 
@@ -92,7 +90,6 @@ main {
   margin-left: auto;
   margin-right: auto;
 }
-
 
 /* ---------- Header ---------- */
 
@@ -154,7 +151,7 @@ main {
 }
 
 .nav-link.active::after {
-  content: "";
+  content: '';
   position: absolute;
   bottom: 20px;
   left: 0;
@@ -180,7 +177,6 @@ main {
   border-radius: 50%;
   background: #8bc9aa;
 }
-
 
 /* ---------- Общие элементы ---------- */
 
@@ -233,7 +229,6 @@ h3 {
   font-size: 14px;
 }
 
-
 /* ---------- Кнопки ---------- */
 
 .button {
@@ -284,7 +279,6 @@ h3 {
   font-size: 17px;
   line-height: 1;
 }
-
 
 /* ---------- Hero ---------- */
 
@@ -344,7 +338,6 @@ h3 {
   width: 7px;
   height: 7px;
 }
-
 
 /* ---------- Иллюстрация устройства ---------- */
 
@@ -446,7 +439,11 @@ h3 {
   overflow: hidden;
   border-radius: 4px;
   background:
-    radial-gradient(circle at 75% 15%, rgba(255,255,255,.7), transparent 25%),
+    radial-gradient(
+      circle at 75% 15%,
+      rgba(255, 255, 255, 0.7),
+      transparent 25%
+    ),
     linear-gradient(140deg, #dce5ff, #b8c9ff 60%, #dcd8ff);
 }
 
@@ -561,7 +558,6 @@ h3 {
   font-weight: 700;
   letter-spacing: 3px;
 }
-
 
 /* ---------- Раздел устройства ---------- */
 
@@ -681,7 +677,6 @@ h3 {
   font-size: 13px;
 }
 
-
 /* ---------- Питание ---------- */
 
 .device-power {
@@ -731,7 +726,6 @@ h3 {
   border-radius: 50%;
   background: white;
 }
-
 
 /* ---------- Яркость ---------- */
 
@@ -791,7 +785,6 @@ h3 {
   font-size: 10px;
 }
 
-
 /* ---------- Переключатель ---------- */
 
 .toggle-control {
@@ -829,7 +822,7 @@ h3 {
 }
 
 .switch-slider::before {
-  content: "";
+  content: '';
   position: absolute;
   width: 19px;
   height: 19px;
@@ -853,7 +846,6 @@ h3 {
   outline: 3px solid var(--color-blue);
   outline-offset: 3px;
 }
-
 
 /* ---------- Формат времени ---------- */
 
@@ -904,7 +896,6 @@ h3 {
   outline-offset: 2px;
 }
 
-
 /* ---------- Местоположение ---------- */
 
 .weather-card {
@@ -937,7 +928,9 @@ h3 {
   outline: none;
   color: var(--color-navy);
   font-size: 13px;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .location-inputs input::placeholder {
@@ -952,7 +945,6 @@ h3 {
 .location-button {
   margin-top: 18px;
 }
-
 
 /* ---------- Редактор ---------- */
 
@@ -1142,7 +1134,6 @@ h3 {
   opacity: 0.65;
 }
 
-
 /* ---------- Footer ---------- */
 
 .footer {
@@ -1180,7 +1171,6 @@ h3 {
   color: var(--color-coral-hover);
 }
 
-
 /* ---------- Уведомления ---------- */
 
 .notification-container {
@@ -1216,7 +1206,9 @@ h3 {
   transform: translateX(0);
 
   animation: notification-show 0.3s ease;
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
 }
 
 .notification-success {
@@ -1243,7 +1235,6 @@ h3 {
     transform: translateX(0);
   }
 }
-
 
 /* ---------- Адаптивность ---------- */
 
@@ -1273,7 +1264,6 @@ h3 {
     padding: 35px;
   }
 }
-
 
 @media (max-width: 700px) {
   .section-block,
@@ -1392,7 +1382,6 @@ h3 {
   }
 }
 
-
 @media (max-width: 420px) {
   .header-status {
     display: none;
@@ -1467,7 +1456,10 @@ h3 {
 /* Выбранное состояние кнопок питания */
 
 .device-power .control-button {
-  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 /* Активная кнопка */

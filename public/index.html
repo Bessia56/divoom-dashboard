@@ -1,353 +1,360 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#F7F8FC">
-  <title>TimesFrame Studio</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
-</head>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#F7F8FC" />
+    <title>TimesFrame Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
 
-<body>
-  <div class="app">
+  <body>
+    <div class="app">
+      <header class="header">
+        <a href="#dashboard" class="logo">
+          <span class="logo-mark">T</span>
+          <span>TimesFrame<span class="logo-light">Studio</span></span>
+        </a>
 
-    <header class="header">
-      <a href="#dashboard" class="logo">
-        <span class="logo-mark">T</span>
-        <span>TimesFrame<span class="logo-light">Studio</span></span>
-      </a>
+        <nav class="navigation">
+          <a href="#dashboard" class="nav-link active">Главная</a>
+          <a href="#device" class="nav-link">Устройство</a>
+          <a href="#editor" class="nav-link">Редактор</a>
+        </nav>
 
-      <nav class="navigation">
-        <a href="#dashboard" class="nav-link active">Главная</a>
-        <a href="#device" class="nav-link">Устройство</a>
-        <a href="#editor" class="nav-link">Редактор</a>
-      </nav>
-
-      <div class="header-status">
-        <span class="status-indicator"></span>
-        <span>Панель управления</span>
-      </div>
-    </header>
-
-    <main>
-
-      <!-- Главный экран -->
-      <section class="hero-section" id="dashboard">
-        <div class="hero-content">
-          <p class="section-label">
-            <span class="label-line"></span>
-            DIVOOM TIMES FRAME
-          </p>
-
-          <h1>
-            Твой дисплей.
-            <span>Твои правила.</span>
-          </h1>
-
-          <p class="hero-description">
-            Управляй отображением, настраивай устройство
-            и создавай собственные композиции.
-            Всё необходимое — в одном пространстве.
-          </p>
-
-          <div class="hero-actions">
-            <a href="#device" class="button button-primary">
-              Управление устройством
-              <span class="button-arrow">↗</span>
-            </a>
-            <a href="#editor" class="button button-secondary">
-              Открыть редактор
-            </a>
-          </div>
-
-          <div class="hero-note">
-            <span class="note-dot"></span>
-            Персональное пространство для Times Frame
-          </div>
+        <div class="header-status">
+          <span class="status-indicator"></span>
+          <span>Панель управления</span>
         </div>
+      </header>
 
-        <div class="hero-visual">
-          <div class="visual-decoration decoration-one"></div>
-          <div class="visual-decoration decoration-two"></div>
-          <div class="visual-decoration decoration-three"></div>
-
-          <div class="device-illustration">
-            <div class="device-top">
-              <div class="device-dots">
-                <span></span>
-                <span></span>
-                <span></span>
-              </div>
-              <span class="device-name">TIMES FRAME</span>
-            </div>
-
-            <div class="device-screen">
-              <div class="screen-date">THURSDAY · 18 DECEMBER</div>
-              <div class="screen-time">10:42</div>
-              <div class="screen-bottom">
-                <span>YOUR MOMENT</span>
-                <span class="screen-weather">☀  +18°</span>
-              </div>
-            </div>
-
-            <div class="device-bottom">
-              <span></span>
-              <span></span>
-              <span></span>
-            </div>
-          </div>
-
-          <div class="floating-card floating-card-top">
-            <span class="floating-icon blue-icon">◷</span>
-            <div>
-              <strong>Настройки</strong>
-              <span>Под твоим контролем</span>
-            </div>
-          </div>
-
-          <div class="floating-card floating-card-bottom">
-            <span class="floating-icon coral-icon">✦</span>
-            <div>
-              <strong>Твой стиль</strong>
-              <span>Создавай новое</span>
-            </div>
-          </div>
-
-          <span class="visual-caption">MAKE IT YOURS</span>
-        </div>
-      </section>
-
-      <!-- Раздел управления -->
-      <section class="device-section section-block" id="device">
-        <div class="section-heading">
-          <div>
+      <main>
+        <!-- Главный экран -->
+        <section class="hero-section" id="dashboard">
+          <div class="hero-content">
             <p class="section-label">
               <span class="label-line"></span>
-              DEVICE CONTROL
+              DIVOOM TIMES FRAME
             </p>
-            <h2>Всё под контролем</h2>
-            <p class="section-description">
-              Основные настройки твоего устройства в одном месте.
+
+            <h1>
+              Твой дисплей.
+              <span>Твои правила.</span>
+            </h1>
+
+            <p class="hero-description">
+              Управляй отображением, настраивай устройство и создавай
+              собственные композиции. Всё необходимое — в одном пространстве.
             </p>
+
+            <div class="hero-actions">
+              <a href="#device" class="button button-primary">
+                Управление устройством
+                <span class="button-arrow">↗</span>
+              </a>
+              <a href="#editor" class="button button-secondary">
+                Открыть редактор
+              </a>
+            </div>
+
+            <div class="hero-note">
+              <span class="note-dot"></span>
+              Персональное пространство для Times Frame
+            </div>
           </div>
 
-          <div class="heading-decoration">
-            <span>01</span>
-            <span class="heading-line"></span>
-            <span>05</span>
+          <div class="hero-visual">
+            <div class="visual-decoration decoration-one"></div>
+            <div class="visual-decoration decoration-two"></div>
+            <div class="visual-decoration decoration-three"></div>
+
+            <div class="device-illustration">
+              <div class="device-top">
+                <div class="device-dots">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+                <span class="device-name">TIMES FRAME</span>
+              </div>
+
+              <div class="device-screen">
+                <div class="screen-date">THURSDAY · 18 DECEMBER</div>
+                <div class="screen-time">10:42</div>
+                <div class="screen-bottom">
+                  <span>YOUR MOMENT</span>
+                  <span class="screen-weather">☀ +18°</span>
+                </div>
+              </div>
+
+              <div class="device-bottom">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+            </div>
+
+            <div class="floating-card floating-card-top">
+              <span class="floating-icon blue-icon">◷</span>
+              <div>
+                <strong>Настройки</strong>
+                <span>Под твоим контролем</span>
+              </div>
+            </div>
+
+            <div class="floating-card floating-card-bottom">
+              <span class="floating-icon coral-icon">✦</span>
+              <div>
+                <strong>Твой стиль</strong>
+                <span>Создавай новое</span>
+              </div>
+            </div>
+
+            <span class="visual-caption">MAKE IT YOURS</span>
           </div>
-        </div>
+        </section>
 
-        <div class="device-grid">
-
-          <!-- Питание -->
-          <article class="card power-card">
-            <div class="card-top">
-              <div class="card-icon icon-lavender">◉</div>
-              <span class="card-number">01</span>
+        <!-- Раздел управления -->
+        <section class="device-section section-block" id="device">
+          <div class="section-heading">
+            <div>
+              <p class="section-label">
+                <span class="label-line"></span>
+                DEVICE CONTROL
+              </p>
+              <h2>Всё под контролем</h2>
+              <p class="section-description">
+                Основные настройки твоего устройства в одном месте.
+              </p>
             </div>
 
-            <h3>Состояние дисплея</h3>
-            <p>Управление питанием устройства</p>
-
-            <div class="device-power">
-              <button type="button" id="turn-on" class="control-button control-primary">
-                <span class="button-status"></span>
-                Включить
-              </button>
-
-              <button type="button" id="turn-off" class="control-button control-light">
-                Выключить
-              </button>
+            <div class="heading-decoration">
+              <span>01</span>
+              <span class="heading-line"></span>
+              <span>05</span>
             </div>
-          </article>
+          </div>
 
-          <!-- Яркость -->
-          <article class="card brightness-card">
-            <div class="card-top">
-              <div class="card-icon icon-blue">☼</div>
-              <span class="card-number">02</span>
-            </div>
+          <div class="device-grid">
+            <!-- Питание -->
+            <article class="card power-card">
+              <div class="card-top">
+                <div class="card-icon icon-lavender">◉</div>
+                <span class="card-number">01</span>
+              </div>
 
-            <h3>Яркость</h3>
-            <p>Настрой интенсивность свечения дисплея</p>
+              <h3>Состояние дисплея</h3>
+              <p>Управление питанием устройства</p>
 
-            <div class="brightness-control">
-              <input
-                type="range"
-                id="brightness"
-                min="0"
-                max="100"
-                value="50"
+              <div class="device-power">
+                <button
+                  type="button"
+                  id="turn-on"
+                  class="control-button control-primary"
+                >
+                  <span class="button-status"></span>
+                  Включить
+                </button>
+
+                <button
+                  type="button"
+                  id="turn-off"
+                  class="control-button control-light"
+                >
+                  Выключить
+                </button>
+              </div>
+            </article>
+
+            <!-- Яркость -->
+            <article class="card brightness-card">
+              <div class="card-top">
+                <div class="card-icon icon-blue">☼</div>
+                <span class="card-number">02</span>
+              </div>
+
+              <h3>Яркость</h3>
+              <p>Настрой интенсивность свечения дисплея</p>
+
+              <div class="brightness-control">
+                <input
+                  type="range"
+                  id="brightness"
+                  min="0"
+                  max="100"
+                  value="50"
+                />
+                <span id="brightness-value">50%</span>
+              </div>
+
+              <div class="range-labels">
+                <span>Минимум</span>
+                <span>Максимум</span>
+              </div>
+            </article>
+
+            <!-- Зеркальный режим -->
+            <article class="card mirror-card">
+              <div class="card-top">
+                <div class="card-icon icon-pink">↔</div>
+                <span class="card-number">03</span>
+              </div>
+
+              <h3>Зеркальный режим</h3>
+              <p>Настрой отображение изображения на экране</p>
+
+              <div class="toggle-control">
+                <span>Отражение экрана</span>
+
+                <label class="switch">
+                  <input type="checkbox" id="mirror-mode" />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+            </article>
+
+            <!-- Формат времени -->
+            <article class="card time-card">
+              <div class="card-top">
+                <div class="card-icon icon-coral">◷</div>
+                <span class="card-number">04</span>
+              </div>
+
+              <h3>Формат времени</h3>
+              <p>Выбери удобный формат отображения часов</p>
+
+              <div class="time-format">
+                <label>
+                  <input type="radio" name="hour-mode" value="0" checked />
+                  <span>24 часа</span>
+                </label>
+
+                <label>
+                  <input type="radio" name="hour-mode" value="1" />
+                  <span>12 часов</span>
+                </label>
+              </div>
+            </article>
+
+            <!-- Погода -->
+            <article class="card weather-card">
+              <div class="card-top">
+                <div class="card-icon icon-blue">⌖</div>
+                <span class="card-number">05</span>
+              </div>
+
+              <h3>Местоположение</h3>
+              <p>Укажи координаты для отображения погоды</p>
+
+              <div class="location-inputs">
+                <label>
+                  Долгота
+                  <input
+                    type="number"
+                    id="longitude"
+                    placeholder="24.105"
+                    step="any"
+                    min="-180"
+                    max="180"
+                  />
+                </label>
+
+                <label>
+                  Широта
+                  <input
+                    type="number"
+                    id="latitude"
+                    placeholder="56.949"
+                    step="any"
+                    min="-90"
+                    max="90"
+                  />
+                </label>
+              </div>
+
+              <button
+                type="button"
+                id="save-location"
+                class="button button-primary location-button"
               >
-              <span id="brightness-value">50%</span>
-            </div>
-
-            <div class="range-labels">
-              <span>Минимум</span>
-              <span>Максимум</span>
-            </div>
-          </article>
-
-          <!-- Зеркальный режим -->
-          <article class="card mirror-card">
-            <div class="card-top">
-              <div class="card-icon icon-pink">↔</div>
-              <span class="card-number">03</span>
-            </div>
-
-            <h3>Зеркальный режим</h3>
-            <p>Настрой отображение изображения на экране</p>
-
-            <div class="toggle-control">
-              <span>Отражение экрана</span>
-
-              <label class="switch">
-                <input type="checkbox" id="mirror-mode">
-                <span class="switch-slider"></span>
-              </label>
-            </div>
-          </article>
-
-          <!-- Формат времени -->
-          <article class="card time-card">
-            <div class="card-top">
-              <div class="card-icon icon-coral">◷</div>
-              <span class="card-number">04</span>
-            </div>
-
-            <h3>Формат времени</h3>
-            <p>Выбери удобный формат отображения часов</p>
-
-            <div class="time-format">
-              <label>
-                <input type="radio" name="hour-mode" value="0" checked>
-                <span>24 часа</span>
-              </label>
-
-              <label>
-                <input type="radio" name="hour-mode" value="1">
-                <span>12 часов</span>
-              </label>
-            </div>
-          </article>
-
-          <!-- Погода -->
-          <article class="card weather-card">
-            <div class="card-top">
-              <div class="card-icon icon-blue">⌖</div>
-              <span class="card-number">05</span>
-            </div>
-
-            <h3>Местоположение</h3>
-            <p>Укажи координаты для отображения погоды</p>
-
-            <div class="location-inputs">
-              <label>
-                Долгота
-                <input
-                  type="number"
-                  id="longitude"
-                  placeholder="24.105"
-                  step="any"
-                  min="-180"
-                  max="180"
-                >
-              </label>
-
-              <label>
-                Широта
-                <input
-                  type="number"
-                  id="latitude"
-                  placeholder="56.949"
-                  step="any"
-                  min="-90"
-                  max="90"
-                >
-              </label>
-            </div>
-
-            <button type="button" id="save-location" class="button button-primary location-button">
-              Сохранить координаты
-              <span class="button-arrow">↗</span>
-            </button>
-          </article>
-
-        </div>
-      </section>
-
-      <!-- Редактор -->
-      <section class="editor-section section-block" id="editor">
-        <div class="editor-panel">
-          <div class="editor-content">
-            <p class="section-label">
-              <span class="label-line"></span>
-              CUSTOM DISPLAY
-            </p>
-
-            <h2>Создавай своё.</h2>
-
-            <p>
-              Собственные композиции, изображения и оформление
-              дисплея. Здесь начинается твоя творческая часть.
-            </p>
-
-            <span class="editor-status">
-              <span class="status-dot-pink"></span>
-              Редактор готовится к запуску
-            </span>
+                Сохранить координаты
+                <span class="button-arrow">↗</span>
+              </button>
+            </article>
           </div>
+        </section>
 
-          <div class="editor-visual">
-            <div class="editor-window">
-              <div class="editor-window-top">
-                <span></span>
-                <span></span>
-                <span></span>
-              </div>
+        <!-- Редактор -->
+        <section class="editor-section section-block" id="editor">
+          <div class="editor-panel">
+            <div class="editor-content">
+              <p class="section-label">
+                <span class="label-line"></span>
+                CUSTOM DISPLAY
+              </p>
 
-              <div class="editor-window-body">
-                <div class="editor-sidebar">
-                  <span></span>
+              <h2>Создавай своё.</h2>
+
+              <p>
+                Собственные композиции, изображения и оформление дисплея. Здесь
+                начинается твоя творческая часть.
+              </p>
+
+              <span class="editor-status">
+                <span class="status-dot-pink"></span>
+                Редактор готовится к запуску
+              </span>
+            </div>
+
+            <div class="editor-visual">
+              <div class="editor-window">
+                <div class="editor-window-top">
                   <span></span>
                   <span></span>
                   <span></span>
                 </div>
 
-                <div class="editor-canvas">
-                  <div class="canvas-sun"></div>
-                  <div class="canvas-mountain mountain-one"></div>
-                  <div class="canvas-mountain mountain-two"></div>
-                  <div class="canvas-ground"></div>
+                <div class="editor-window-body">
+                  <div class="editor-sidebar">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                  </div>
+
+                  <div class="editor-canvas">
+                    <div class="canvas-sun"></div>
+                    <div class="canvas-mountain mountain-one"></div>
+                    <div class="canvas-mountain mountain-two"></div>
+                    <div class="canvas-ground"></div>
+                  </div>
                 </div>
               </div>
+
+              <div class="editor-decoration"></div>
             </div>
-
-            <div class="editor-decoration"></div>
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
-    </main>
+      <footer class="footer">
+        <a href="#dashboard" class="logo footer-logo">
+          <span class="logo-mark">T</span>
+          <span>TimesFrame<span class="logo-light">Studio</span></span>
+        </a>
 
-    <footer class="footer">
-      <a href="#dashboard" class="logo footer-logo">
-        <span class="logo-mark">T</span>
-        <span>TimesFrame<span class="logo-light">Studio</span></span>
-      </a>
+        <p>Пространство управления Divoom Times Frame</p>
 
-      <p>Пространство управления Divoom Times Frame</p>
+        <a href="#dashboard" class="back-to-top">Наверх ↑</a>
+      </footer>
+    </div>
 
-      <a href="#dashboard" class="back-to-top">Наверх ↑</a>
-    </footer>
-
-  </div>
-
-  <script type="module" src="/js/app.js"></script>
-</body>
+    <script type="module" src="/js/app.js"></script>
+  </body>
 </html>

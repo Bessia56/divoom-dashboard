@@ -1,4 +1,3 @@
-
 import {
   changeBrightness,
   turnOn,
@@ -60,10 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
     brightnessInput.addEventListener('change', () => {
       const brightness = Number(brightnessInput.value);
 
-      runAction(
-        () => changeBrightness(brightness),
-        'Яркость успешно изменена',
-      );
+      runAction(() => changeBrightness(brightness), 'Яркость успешно изменена');
     });
   }
 
@@ -104,10 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
     mirrorInput.addEventListener('change', () => {
       const mode = mirrorInput.checked ? 1 : 0;
 
-      runAction(
-        () => setMirrorMode(mode),
-        'Зеркальный режим обновлён',
-      );
+      runAction(() => setMirrorMode(mode), 'Зеркальный режим обновлён');
     });
   }
 
@@ -115,9 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Формат времени
   // ==========================
 
-  const hourInputs = document.querySelectorAll(
-    'input[name="hour-mode"]',
-  );
+  const hourInputs = document.querySelectorAll('input[name="hour-mode"]');
 
   hourInputs.forEach((input) => {
     input.addEventListener('change', () => {
@@ -125,10 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const mode = Number(input.value);
 
-      runAction(
-        () => setHourMode(mode),
-        'Формат времени изменён',
-      );
+      runAction(() => setHourMode(mode), 'Формат времени изменён');
     });
   });
 
