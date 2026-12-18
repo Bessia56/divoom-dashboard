@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>TimesFrame Studio</title>
+
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+
+  <body>
+    <div class="app">
+      <!-- Шапка -->
+      <header class="header">
+        <a href="/" class="logo">TimesFrame Studio</a>
+
+        <nav class="navigation">
+          <a href="#dashboard">Главная</a>
+          <a href="#device">Устройство</a>
+          <a href="#editor">Редактор</a>
+        </nav>
+
+        <div class="header-status">
+          <span class="status-indicator"></span>
+          <span>Панель управления</span>
+        </div>
+      </header>
+
+      <main>
+        <!-- Приветственный блок -->
+        <section class="welcome-section" id="dashboard">
+          <div class="welcome-content">
+            <p class="section-label">DIVOOM TIMES FRAME</p>
+
+            <h1>Управляй своим дисплеем</h1>
+
+            <p>
+              Настраивай отображение, создавай собственные композиции и управляй
+              устройством в одном месте.
+            </p>
+          </div>
+        </section>
+
+        <!-- Управление устройством -->
+        <section class="device-section" id="device">
+          <div class="section-heading">
+            <div>
+              <p class="section-label">DEVICE CONTROL</p>
+              <h2>Управление устройством</h2>
+            </div>
+          </div>
+
+          <div class="device-grid">
+            <!-- Состояние дисплея -->
+            <article class="card">
+              <h3>Состояние дисплея</h3>
+
+              <p>Управление питанием устройства</p>
+
+              <div class="device-power">
+                <button type="button" id="turn-on">Включить</button>
+
+                <button type="button" id="turn-off">Выключить</button>
+              </div>
+            </article>
+
+            <!-- Яркость -->
+            <article class="card">
+              <h3>Яркость</h3>
+
+              <p>Настрой уровень яркости дисплея</p>
+
+              <div class="brightness-control">
+                <input
+                  type="range"
+                  id="brightness"
+                  min="0"
+                  max="100"
+                  value="50"
+                />
+
+                <span id="brightness-value">50%</span>
+              </div>
+            </article>
+
+            <!-- Зеркальный режим -->
+            <article class="card">
+              <h3>Зеркальный режим</h3>
+
+              <p>Настрой отображение изображения на экране</p>
+
+              <div class="toggle-control">
+                <span>Отражение экрана</span>
+
+                <label class="switch">
+                  <input type="checkbox" id="mirror-mode" />
+
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+            </article>
+
+            <!-- Формат времени -->
+            <article class="card">
+              <h3>Формат времени</h3>
+
+              <p>Выбери удобный формат отображения часов</p>
+
+              <div class="time-format">
+                <label>
+                  <input type="radio" name="hour-mode" value="0" checked />
+                  <span>24 часа</span>
+                </label>
+
+                <label>
+                  <input type="radio" name="hour-mode" value="1" />
+                  <span>12 часов</span>
+                </label>
+              </div>
+            </article>
+
+            <!-- Местоположение погоды -->
+            <article class="card weather-card">
+              <h3>Местоположение</h3>
+
+              <p>Укажи координаты для отображения погоды</p>
+
+              <div class="location-inputs">
+                <label>
+                  Долгота
+
+                  <input
+                    type="number"
+                    id="longitude"
+                    placeholder="Например, 24.105"
+                    step="any"
+                    min="-180"
+                    max="180"
+                  />
+                </label>
+
+                <label>
+                  Широта
+
+                  <input
+                    type="number"
+                    id="latitude"
+                    placeholder="Например, 56.949"
+                    step="any"
+                    min="-90"
+                    max="90"
+                  />
+                </label>
+              </div>
+
+              <button type="button" id="save-location" class="primary-button">
+                Сохранить координаты
+              </button>
+            </article>
+          </div>
+        </section>
+
+        <!-- Редактор дисплея -->
+        <section class="editor-section" id="editor">
+          <div class="section-heading">
+            <div>
+              <p class="section-label">CUSTOM DISPLAY</p>
+
+              <h2>Редактор дисплея</h2>
+
+              <p>Создавай собственные композиции для Times Frame.</p>
+            </div>
+          </div>
+
+          <div class="editor-placeholder">
+            <p>Здесь появится визуальный редактор дисплея</p>
+          </div>
+        </section>
+      </main>
+
+      <!-- Подвал -->
+      <footer class="footer">
+        <p>TimesFrame Studio · Divoom API</p>
+      </footer>
+    </div>
+
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>

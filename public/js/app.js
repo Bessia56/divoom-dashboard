@@ -1,0 +1,155 @@
+
+import {
+  changeBrightness,
+  turnOn,
+  turnOff,
+  setMirrorMode,
+  setHourMode,
+  setWeatherLocation,
+} from './api.js';
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Создаём контейнер для уведомлений
+  const notificationContainer = document.createElement('div');
+  notificationContainer.className = 'notification-container';
+  document.body.appendChild(notificationContainer);
+
+  // Показываем уведомление
+  function showNotification(message, type = 'success') {
+    const notification = document.createElement('div');
+
+    notification.className = `notification notification-${type}`;
+    notification.textContent = message;
+
+    notificationContainer.appendChild(notification);
+
+    // Удаляем уведомление через 3 секунды
+    setTimeout(() => {
+      notification.classList.add('notification-hide');
+
+      setTimeout(() => {
+        notification.remove();
+      }, 300);
+    }, 3000);
+  }
+
+  // Выполнение действия с обработкой ошибок
+  async function runAction(action, successMessage) {
+    try {
+      await action();
+      showNotification(successMessage, 'success');
+    } catch (error) {
+      console.error(error);
+      showNotification(error.message || 'Произошла ошибка', 'error');
+    }
+  }
+
+  // ==========================
+  // Яркость
+  // ==========================
+
+  const brightnessInput = document.getElementById('brightness');
+  const brightnessValue = document.getElementById('brightness-value');
+
+  if (brightnessInput && brightnessValue) {
+    brightnessValue.textContent = `${brightnessInput.value}%`;
+
+    brightnessInput.addEventListener('input', () => {
+      brightnessValue.textContent = `${brightnessInput.value}%`;
+    });
+
+    brightnessInput.addEventListener('change', () => {
+      const brightness = Number(brightnessInput.value);
+
+      runAction(
+        () => changeBrightness(brightness),
+        'Яркость успешно изменена',
+      );
+    });
+  }
+
+  // ==========================
+  // Питание экрана
+  // ==========================
+
+  const turnOnButton = document.getElementById('turn-on');
+  const turnOffButton = document.getElementById('turn-off');
+
+  if (turnOnButton) {
+    turnOnButton.addEventListener('click', () => {
+      runAction(turnOn, 'Экран включён');
+    });
+  }
+
+  if (turnOffButton) {
+    turnOffButton.addEventListener('click', () => {
+      runAction(turnOff, 'Экран выключен');
+    });
+  }
+
+  // ==========================
+  // Зеркальный режим
+  // ==========================
+
+  const mirrorInput = document.getElementById('mirror-mode');
+
+  if (mirrorInput) {
+    mirrorInput.addEventListener('change', () => {
+      const mode = mirrorInput.checked ? 1 : 0;
+
+      runAction(
+        () => setMirrorMode(mode),
+        'Зеркальный режим обновлён',
+      );
+    });
+  }
+
+  // ==========================
+  // Формат времени
+  // ==========================
+
+  const hourInputs = document.querySelectorAll(
+    'input[name="hour-mode"]',
+  );
+
+  hourInputs.forEach((input) => {
+    input.addEventListener('change', () => {
+      if (!input.checked) return;
+
+      const mode = Number(input.value);
+
+      runAction(
+        () => setHourMode(mode),
+        'Формат времени изменён',
+      );
+    });
+  });
+
+  // ==========================
+  // Координаты погоды
+  // ==========================
+
+  const longitudeInput = document.getElementById('longitude');
+  const latitudeInput = document.getElementById('latitude');
+  const saveLocationButton = document.getElementById('save-location');
+
+  if (longitudeInput && latitudeInput && saveLocationButton) {
+    saveLocationButton.addEventListener('click', () => {
+      const longitude = Number(longitudeInput.value);
+      const latitude = Number(latitudeInput.value);
+
+      if (
+        longitudeInput.value.trim() === '' ||
+        latitudeInput.value.trim() === ''
+      ) {
+        showNotification('Заполни оба поля координат', 'error');
+        return;
+      }
+
+      runAction(
+        () => setWeatherLocation(longitude, latitude),
+        'Координаты успешно сохранены',
+      );
+    });
+  }
+});

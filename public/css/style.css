@@ -1,0 +1,650 @@
+/* ==========================
+   1. Основные настройки
+========================== */
+
+:root {
+  --color-bg: #ffffff;
+  --color-section: #fafaf9;
+  --color-card: #ffffff;
+
+  --color-text: #343434;
+  --color-muted: #858585;
+
+  --color-yellow: #f6d34b;
+  --color-yellow-hover: #edc52f;
+
+  --color-pink: #efa2b6;
+  --color-blue: #91b8e8;
+
+  --border-color: #eeeeec;
+
+  --shadow-card: 0 5px 25px rgba(0, 0, 0, 0.05);
+
+  --radius-card: 18px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.6;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* ==========================
+   2. Общая структура
+========================== */
+
+.app {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 50px;
+}
+
+section {
+  padding: 65px 0;
+}
+
+.section-label {
+  color: #d3aa32;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin-bottom: 12px;
+}
+
+.section-heading {
+  margin-bottom: 30px;
+}
+
+.section-heading h2 {
+  font-size: 30px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.section-heading > div > p:last-child {
+  color: var(--color-muted);
+  margin-top: 10px;
+}
+
+/* ==========================
+   3. Шапка
+========================== */
+
+.header {
+  min-height: 85px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.logo {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.navigation {
+  display: flex;
+  align-items: center;
+  gap: 35px;
+}
+
+.navigation a {
+  font-size: 14px;
+  color: #666666;
+  transition: color 0.2s;
+}
+
+.navigation a:hover {
+  color: #d3aa32;
+}
+
+.header-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.status-indicator {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #d5d5d5;
+}
+
+/* ==========================
+   4. Приветственный блок
+========================== */
+
+.welcome-section {
+  padding: 85px 0 75px;
+}
+
+.welcome-content {
+  max-width: 650px;
+}
+
+.welcome-content h1 {
+  font-size: clamp(36px, 5vw, 56px);
+  line-height: 1.15;
+  letter-spacing: -1.5px;
+  margin-bottom: 22px;
+}
+
+.welcome-content > p:last-child {
+  max-width: 540px;
+  color: var(--color-muted);
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+/* ==========================
+   5. Карточки устройства
+========================== */
+
+.device-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 25px;
+  align-items: stretch;
+}
+
+.card {
+  background: var(--color-card);
+  border: 1px solid #f1f1ef;
+  border-radius: var(--radius-card);
+  padding: 30px;
+  box-shadow: var(--shadow-card);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 30px rgba(0, 0, 0, 0.07);
+}
+
+.card h3 {
+  font-size: 19px;
+  margin-bottom: 7px;
+}
+
+.card > p {
+  color: var(--color-muted);
+  font-size: 13px;
+  margin-bottom: 25px;
+}
+
+/* ==========================
+   6. Кнопки питания
+========================== */
+
+.device-power {
+  display: flex;
+  gap: 12px;
+}
+
+.device-power button {
+  border: none;
+  border-radius: 30px;
+  padding: 12px 25px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+
+#turn-on {
+  background: var(--color-yellow);
+  color: #343434;
+}
+
+#turn-on:hover {
+  background: var(--color-yellow-hover);
+  transform: translateY(-2px);
+}
+
+#turn-off {
+  background: #f3f3f3;
+  color: #555555;
+}
+
+#turn-off:hover {
+  background: #e8e8e8;
+}
+
+/* ==========================
+   7. Яркость
+========================== */
+
+.brightness-control {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.brightness-control input {
+  flex: 1;
+  accent-color: #e9c33e;
+  cursor: pointer;
+}
+
+#brightness-value {
+  min-width: 45px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ==========================
+   8. Зеркальный режим
+========================== */
+
+.toggle-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+/* Переключатель */
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 48px;
+  height: 26px;
+  flex-shrink: 0;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.switch-slider {
+  position: absolute;
+  inset: 0;
+  background: #e5e5e5;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.switch-slider::before {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  left: 3px;
+  top: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: 0.3s;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+.switch input:checked + .switch-slider {
+  background: var(--color-yellow);
+}
+
+.switch input:checked + .switch-slider::before {
+  transform: translateX(22px);
+}
+
+.switch input:focus-visible + .switch-slider {
+  outline: 2px solid #d3aa32;
+  outline-offset: 3px;
+}
+
+/* ==========================
+   9. Формат времени
+========================== */
+
+.time-format {
+  display: flex;
+  gap: 12px;
+}
+
+.time-format label {
+  flex: 1;
+  cursor: pointer;
+}
+
+.time-format input {
+  display: none;
+}
+
+.time-format span {
+  display: block;
+  text-align: center;
+  padding: 11px;
+  border-radius: 25px;
+  background: #f3f3f3;
+  color: #666666;
+  font-size: 13px;
+  transition: 0.2s;
+}
+
+.time-format input:checked + span {
+  background: var(--color-yellow);
+  color: #343434;
+  font-weight: 600;
+}
+
+/* ==========================
+   10. Местоположение погоды
+========================== */
+
+.location-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.location-inputs label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #666666;
+  font-size: 12px;
+}
+
+.location-inputs input {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  outline: none;
+  color: var(--color-text);
+  background: #fafafa;
+  font-size: 13px;
+  transition: border-color 0.2s;
+}
+
+.location-inputs input:focus {
+  border-color: var(--color-yellow);
+  background: white;
+}
+
+/* Общая кнопка */
+
+.primary-button {
+  border: none;
+  border-radius: 30px;
+  padding: 12px 24px;
+  background: var(--color-yellow);
+  color: #343434;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+
+.primary-button:hover {
+  background: var(--color-yellow-hover);
+  transform: translateY(-2px);
+}
+
+/* ==========================
+   11. Редактор дисплея
+========================== */
+
+.editor-section {
+  background: var(--color-section);
+  margin: 20px -50px 0;
+  padding: 65px 50px;
+}
+
+.editor-placeholder {
+  min-height: 350px;
+  background: #ffffff;
+  border: 2px dashed #e8e5dc;
+  border-radius: var(--radius-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+/* ==========================
+   12. Подвал
+========================== */
+
+.footer {
+  padding: 30px 0;
+  border-top: 1px solid var(--border-color);
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+/* ==========================
+   13. Адаптивность
+========================== */
+
+@media (max-width: 768px) {
+  .app {
+    padding: 0 20px;
+  }
+
+  .header {
+    flex-wrap: wrap;
+    padding: 20px 0;
+  }
+
+  .navigation {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .header-status {
+    font-size: 11px;
+  }
+
+  .device-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome-section {
+    padding: 55px 0;
+  }
+
+  .welcome-content h1 {
+    font-size: 36px;
+  }
+
+  .section-heading h2 {
+    font-size: 25px;
+  }
+
+  .editor-section {
+    margin-left: -20px;
+    margin-right: -20px;
+    padding: 45px 20px;
+  }
+
+  .card {
+    padding: 23px;
+  }
+}
+
+@media (max-width: 420px) {
+  .location-inputs {
+    grid-template-columns: 1fr;
+  }
+
+  .device-power button {
+    flex: 1;
+    padding: 12px 15px;
+  }
+}
+
+/* ==========================
+   Уведомления
+========================== */
+
+.notification-container {
+  position: fixed;
+  right: 25px;
+  bottom: 25px;
+  z-index: 1000;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  pointer-events: none;
+}
+
+.notification {
+  min-width: 250px;
+  max-width: 350px;
+  padding: 16px 20px;
+
+  background: #ffffff;
+  color: #343434;
+
+  border-radius: 12px;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.12);
+
+  font-size: 14px;
+  font-weight: 500;
+
+  opacity: 1;
+  transform: translateX(0);
+
+  animation: notification-show 0.3s ease;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.notification-success {
+  border-left: 4px solid #91b8e8; /* Голубой */
+}
+
+.notification-error {
+  border-left: 4px solid #efa2b6; /* Розовый */
+}
+
+.notification-hide {
+  opacity: 0;
+  transform: translateX(20px);
+}
+
+@keyframes notification-show {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 480px) {
+  .notification-container {
+    right: 15px;
+    bottom: 15px;
+    left: 15px;
+  }
+
+  .notification {
+    min-width: auto;
+    max-width: none;
+  }
+}
+
+/* ==========================
+   Цветовые акценты интерфейса
+========================== */
+
+/* Главный экран */
+.welcome-section {
+  background: linear-gradient(
+    115deg,
+    #ffffff 0%,
+    #f2f7fc 55%,
+    #fcf1f4 100%
+  );
+}
+
+/* Цвет заголовка-раздела */
+.welcome-section .section-label {
+  color: #91b8e8;
+}
+
+/* Карточка яркости */
+.device-grid .card:nth-child(2) {
+  box-shadow:
+    inset 0 3px 0 #91b8e8,
+    0 5px 25px rgba(0, 0, 0, 0.05);
+}
+
+/* Карточка зеркального режима */
+.device-grid .card:nth-child(3) {
+  box-shadow:
+    inset 0 3px 0 #efa2b6,
+    0 5px 25px rgba(0, 0, 0, 0.05);
+}
+
+/* Карточка формата времени */
+.device-grid .card:nth-child(4) {
+  box-shadow:
+    inset 0 3px 0 #91b8e8,
+    0 5px 25px rgba(0, 0, 0, 0.05);
+}
+
+/* Карточка местоположения */
+.device-grid .weather-card {
+  box-shadow:
+    inset 0 3px 0 #efa2b6,
+    0 5px 25px rgba(0, 0, 0, 0.05);
+}
+
+/* Ползунок яркости */
+#brightness {
+  accent-color: #91b8e8;
+}
+
+/* Выбранный формат времени */
+.time-format label:has(input:checked) {
+  background: #91b8e8;
+}
+

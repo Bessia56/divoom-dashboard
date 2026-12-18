@@ -22,8 +22,6 @@ function createLayoutController(req, res) {
   });
 }
 
-const { sendLayout } = require('../services/divoom.service');
-
 /**
  * Отправляет существующий макет на устройство Divoom.
  *
