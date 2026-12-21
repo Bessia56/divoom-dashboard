@@ -1,5 +1,4 @@
 import { initEditor } from './editor.js';
-
 import {
   changeBrightness,
   turnOn,
@@ -32,6 +31,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 3000);
   }
 
+  initEditor(showNotification);
+
   async function runAction(action, successMessage) {
     try {
       await action();
@@ -43,8 +44,6 @@ document.addEventListener('DOMContentLoaded', () => {
       return false;
     }
   }
-
-  initEditor(showNotification);
 
   // ==========================
   // Яркость

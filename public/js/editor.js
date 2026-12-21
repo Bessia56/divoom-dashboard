@@ -65,12 +65,27 @@ export function initEditor(notify) {
   let selectedKey = null;
   let backgroundBlobUrl = null;
   const elements = new Map();
+  // Все PATCH-запросы выполняются последовательно. Отправка макета
+  // ожидает завершения очереди, чтобы устройство получило последние параметры.
+  let updateQueue = Promise.resolve();
+  let pendingUpdates = 0;
+
+  function updateElementQueued(id, key, options) {
+    pendingUpdates += 1;
+    updateActionButtons();
+    const task = updateQueue.then(() => updateLayoutElement(id, key, options));
+    updateQueue = task.catch(() => {});
+    return task.finally(() => {
+      pendingUpdates -= 1;
+      updateActionButtons();
+    });
+  }
 
   const setStatus = (message) => { status.textContent = message; };
 
   function updateActionButtons() {
     createButton.disabled = Boolean(layoutId) || (!backgroundUrl && !fileInput.files?.[0]);
-    sendButton.disabled = !layoutId;
+    sendButton.disabled = !layoutId || pendingUpdates > 0;
     deleteButton.disabled = !layoutId;
   }
 
@@ -121,7 +136,7 @@ export function initEditor(notify) {
       if (name === 'width') next.x = Math.min(next.x, DISPLAY_WIDTH - value);
       if (name === 'height') next.y = Math.min(next.y, DISPLAY_HEIGHT - value);
       try {
-        await updateLayoutElement(layoutId, item.key, { [name]: value, ...(name === 'width' ? { x: next.x } : {}), ...(name === 'height' ? { y: next.y } : {}) });
+        await updateElementQueued(layoutId, item.key, { [name]: value, ...(name === 'width' ? { x: next.x } : {}), ...(name === 'height' ? { y: next.y } : {}) });
         item.options = next;
         drawElement(item.key);
         renderProperties();
@@ -164,7 +179,7 @@ export function initEditor(notify) {
         const patch = { [name]: newValue };
         if (name === 'width') patch.x = next.x;
         if (name === 'height') patch.y = next.y;
-        await updateLayoutElement(layoutId, item.key, patch);
+        await updateElementQueued(layoutId, item.key, patch);
         item.options = next;
         drawElement(item.key);
         renderProperties();
@@ -214,7 +229,7 @@ export function initEditor(notify) {
         try {
           const uploaded = await uploadImage(file);
           if (!uploaded?.url) throw new Error('Сервер не вернул URL изображения');
-          await updateLayoutElement(layoutId, item.key, { url: uploaded.url });
+          await updateElementQueued(layoutId, item.key, { url: uploaded.url });
           item.options.url = uploaded.url;
           drawElement(item.key);
           renderProperties();
@@ -437,7 +452,7 @@ export function initEditor(notify) {
 
   async function persistGeometry(item, previous) {
     try {
-      await updateLayoutElement(layoutId, item.key, {
+      await updateElementQueued(layoutId, item.key, {
         x: item.options.x, y: item.options.y,
         width: item.options.width, height: item.options.height,
       });
@@ -576,6 +591,8 @@ export function initEditor(notify) {
     if (!layoutId) return;
     sendButton.disabled = true;
     try {
+      setStatus('Сохраняем изменения перед отправкой...');
+      await updateQueue;
       await sendLayout(layoutId);
       setStatus('Макет отправлен на устройство.');
       notify('Макет отправлен на Divoom');
