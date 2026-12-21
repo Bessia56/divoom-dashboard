@@ -246,6 +246,29 @@ function updateLayoutElement(layoutId, key, options) {
   return element;
 }
 
+
+/**
+ * Удаляет отдельный элемент из макета.
+ *
+ * @param {string} layoutId - ID макета.
+ * @param {string} key - Уникальный ключ элемента.
+ * @returns {boolean} Результат удаления.
+ */
+function deleteLayoutElement(layoutId, key) {
+  const layout = getLayout(layoutId);
+
+  const isRemoved = layout.remove(key);
+
+  if (!isRemoved) {
+    throw new Error(
+      `Element with key ${key} not found in layout ${layoutId}`,
+    );
+  }
+
+  return isRemoved;
+}
+
+
 module.exports = {
   client,
   screen,
@@ -267,4 +290,5 @@ module.exports = {
   sendLayout,
   sendCustomDisplay,
   updateLayoutElement,
+  deleteLayoutElement,
 };

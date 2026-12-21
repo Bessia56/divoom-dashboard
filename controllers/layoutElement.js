@@ -44,4 +44,17 @@ async function updateLayoutElementController(req, res) {
   });
 }
 
-module.exports = { addLayoutElementController, updateLayoutElementController };
+
+async function deleteLayoutElementController(req, res) {
+  const { layoutId, key } = req.params;
+
+  await deleteLayoutElement(layoutId, key);
+
+  res.status(200).json({
+    message: 'Layout element deleted successfully',
+    layoutId,
+    key,
+  });
+}
+
+module.exports = { addLayoutElementController, updateLayoutElementController, deleteLayoutElementController };
