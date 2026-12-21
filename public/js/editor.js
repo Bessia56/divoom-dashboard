@@ -1,8 +1,9 @@
 import {
-  uploadBackground,
+  uploadImage,
   createLayout,
   addLayoutElement,
   updateLayoutElement,
+  deleteLayoutElement,
   sendLayout,
   deleteLayout,
 } from './api.js';
@@ -32,16 +33,14 @@ const ICONS = {
 };
 
 const BASE_OPTIONS = {
-  x: 80,
-  y: 80,
-  width: 360,
-  height: 90,
-  align: 2,
-  fontSize: 36,
-  fontId: 52,
-  fontColor: '#FFFFFF',
-  bgColor: '#000000',
+  x: 80, y: 80, width: 360, height: 90,
+  align: 2, fontSize: 36, fontId: 52,
+  fontColor: '#FFFFFF', bgColor: '#000000',
 };
+
+const DISPLAY_WIDTH = 800;
+const DISPLAY_HEIGHT = 1280;
+const RESIZE_HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
 
 export function initEditor(notify) {
   const $ = (id) => document.getElementById(id);
@@ -64,12 +63,10 @@ export function initEditor(notify) {
   let layoutId = null;
   let counter = 0;
   let selectedKey = null;
-  let blobUrl = null;
+  let backgroundBlobUrl = null;
   const elements = new Map();
 
-  function setStatus(message) {
-    status.textContent = message;
-  }
+  const setStatus = (message) => { status.textContent = message; };
 
   function updateActionButtons() {
     createButton.disabled = Boolean(layoutId) || (!backgroundUrl && !fileInput.files?.[0]);
@@ -79,7 +76,6 @@ export function initEditor(notify) {
 
   function renderTools() {
     toolsContainer.innerHTML = '';
-
     TYPES.forEach((item) => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -89,23 +85,107 @@ export function initEditor(notify) {
       button.setAttribute('aria-label', `Добавить ${item.label}`);
       button.innerHTML = `
         <span class="tool-glyph" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[item.icon]}</svg>
-        </span>
-        <span class="tool-label">${item.label}</span>
-      `;
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[item.icon]}</svg>
+        </span><span class="tool-label">${item.label}</span>`;
       button.addEventListener('click', () => addElement(item.type));
       toolsContainer.appendChild(button);
     });
   }
 
+  function addPropertyField(labelText, name, type, currentValue, limits = {}) {
+    const label = document.createElement('label');
+    label.className = 'property-field';
+    label.append(document.createTextNode(labelText));
+    const input = document.createElement('input');
+    input.type = type;
+    input.value = currentValue ?? '';
+    if (type === 'number') {
+      if (limits.min !== undefined) input.min = limits.min;
+      if (limits.max !== undefined) input.max = limits.max;
+      input.step = '1';
+    }
+    input.addEventListener('change', async () => {
+      const item = elements.get(selectedKey);
+      if (!item || !layoutId) return;
+      let value = type === 'number' ? Number(input.value) : input.value;
+      if (type === 'number' && (!Number.isFinite(value) ||
+          (limits.min !== undefined && value < limits.min) ||
+          (limits.max !== undefined && value > limits.max))) {
+        notify(`Недопустимое значение: ${labelText}`, 'error');
+        input.value = item.options[name] ?? '';
+        return;
+      }
+      if (type === 'number') value = Math.round(value);
+      const next = { ...item.options, [name]: value };
+      if (name === 'width') next.x = Math.min(next.x, DISPLAY_WIDTH - value);
+      if (name === 'height') next.y = Math.min(next.y, DISPLAY_HEIGHT - value);
+      try {
+        await updateLayoutElement(layoutId, item.key, { [name]: value, ...(name === 'width' ? { x: next.x } : {}), ...(name === 'height' ? { y: next.y } : {}) });
+        item.options = next;
+        drawElement(item.key);
+        renderProperties();
+        setStatus(`Параметр «${labelText}» обновлён.`);
+      } catch (error) {
+        console.error(error);
+        notify(error.message || 'Не удалось обновить элемент', 'error');
+        input.value = item.options[name] ?? '';
+      }
+    });
+    label.appendChild(input);
+    propertiesContainer.appendChild(label);
+  }
+
+  function addSizeSlider(labelText, name, value, max) {
+    const wrap = document.createElement('label');
+    wrap.className = 'size-control';
+    const top = document.createElement('span');
+    top.className = 'size-control-heading';
+    const title = document.createElement('span');
+    title.textContent = labelText;
+    const output = document.createElement('output');
+    output.textContent = `${value} px`;
+    top.append(title, output);
+    const slider = document.createElement('input');
+    slider.type = 'range';
+    slider.min = '1';
+    slider.max = String(max);
+    slider.step = '1';
+    slider.value = String(value);
+    slider.addEventListener('input', () => { output.textContent = `${slider.value} px`; });
+    slider.addEventListener('change', async () => {
+      const item = elements.get(selectedKey);
+      if (!item || !layoutId) return;
+      const newValue = Number(slider.value);
+      const next = { ...item.options, [name]: newValue };
+      if (name === 'width') next.x = Math.min(next.x, DISPLAY_WIDTH - newValue);
+      if (name === 'height') next.y = Math.min(next.y, DISPLAY_HEIGHT - newValue);
+      try {
+        const patch = { [name]: newValue };
+        if (name === 'width') patch.x = next.x;
+        if (name === 'height') patch.y = next.y;
+        await updateLayoutElement(layoutId, item.key, patch);
+        item.options = next;
+        drawElement(item.key);
+        renderProperties();
+        setStatus(`${labelText}: ${newValue} px.`);
+      } catch (error) {
+        console.error(error);
+        notify(error.message || 'Не удалось изменить размер', 'error');
+        renderProperties();
+      }
+    });
+    wrap.append(top, slider);
+    propertiesContainer.appendChild(wrap);
+  }
+
   function renderProperties() {
     propertiesContainer.innerHTML = '';
     const item = elements.get(selectedKey);
-
     if (!item) {
       const empty = document.createElement('p');
       empty.className = 'empty-properties';
-      empty.textContent = 'Выбери элемент на рабочей области, чтобы настроить его.';
+      empty.textContent = 'Выбери элемент на рабочей области.';
       propertiesContainer.appendChild(empty);
       return;
     }
@@ -115,7 +195,39 @@ export function initEditor(notify) {
     propertiesContainer.appendChild(heading);
 
     if (item.type === 'Text') addPropertyField('Текст', 'text', 'text', item.options.text);
-    if (['Image', 'Weather', 'NetData'].includes(item.type)) {
+    if (item.type === 'Image') {
+      addPropertyField('URL изображения', 'url', 'url', item.options.url);
+      const uploadLabel = document.createElement('label');
+      uploadLabel.className = 'property-field';
+      uploadLabel.textContent = 'Загрузить изображение';
+      const upload = document.createElement('input');
+      upload.type = 'file';
+      upload.accept = 'image/jpeg,image/png,image/webp';
+      upload.addEventListener('change', async () => {
+        const file = upload.files?.[0];
+        if (!file) return;
+        if (file.size > 10 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+          notify('Выбери JPG, PNG или WEBP размером до 10 МБ', 'error');
+          upload.value = '';
+          return;
+        }
+        try {
+          const uploaded = await uploadImage(file);
+          if (!uploaded?.url) throw new Error('Сервер не вернул URL изображения');
+          await updateLayoutElement(layoutId, item.key, { url: uploaded.url });
+          item.options.url = uploaded.url;
+          drawElement(item.key);
+          renderProperties();
+          notify('Изображение загружено');
+        } catch (error) {
+          console.error(error);
+          notify(error.message || 'Не удалось загрузить изображение', 'error');
+        }
+      });
+      uploadLabel.appendChild(upload);
+      propertiesContainer.appendChild(uploadLabel);
+    }
+    if (['Weather', 'NetData'].includes(item.type)) {
       addPropertyField('URL', 'url', 'url', item.options.url);
     }
     if (item.type === 'NetData') {
@@ -123,10 +235,10 @@ export function initEditor(notify) {
       addPropertyField('Интервал (сек.)', 'requestTime', 'number', item.options.requestTime, { min: 11 });
     }
 
-    addPropertyField('Координата X', 'x', 'number', item.options.x, { min: 0, max: 799 });
-    addPropertyField('Координата Y', 'y', 'number', item.options.y, { min: 0, max: 1279 });
-    addPropertyField('Ширина', 'width', 'number', item.options.width, { min: 1, max: 800 });
-    addPropertyField('Высота', 'height', 'number', item.options.height, { min: 1, max: 1280 });
+    addPropertyField('Координата X', 'x', 'number', item.options.x, { min: 0, max: DISPLAY_WIDTH - item.options.width });
+    addPropertyField('Координата Y', 'y', 'number', item.options.y, { min: 0, max: DISPLAY_HEIGHT - item.options.height });
+    addSizeSlider('Ширина', 'width', item.options.width, DISPLAY_WIDTH);
+    addSizeSlider('Высота', 'height', item.options.height, DISPLAY_HEIGHT);
 
     if (item.type !== 'Image') {
       addPropertyField('Выравнивание (0 — слева, 1 — справа, 2 — центр)', 'align', 'number', item.options.align, { min: 0, max: 2 });
@@ -135,55 +247,13 @@ export function initEditor(notify) {
       addPropertyField('Цвет текста', 'fontColor', 'color', item.options.fontColor);
       addPropertyField('Цвет фона', 'bgColor', 'color', item.options.bgColor);
     }
-  }
 
-  function addPropertyField(labelText, name, type, currentValue, limits = {}) {
-    const label = document.createElement('label');
-    label.className = 'property-field';
-    label.textContent = labelText;
-
-    const input = document.createElement('input');
-    input.type = type;
-    input.value = currentValue ?? '';
-    if (type === 'number') {
-      if (limits.min !== undefined) input.min = limits.min;
-      if (limits.max !== undefined) input.max = limits.max;
-      input.step = '1';
-    }
-
-    input.addEventListener('change', async () => {
-      const item = elements.get(selectedKey);
-      if (!item || !layoutId) return;
-
-      let value = type === 'number' ? Number(input.value) : input.value;
-      if (type === 'number' && !Number.isFinite(value)) return;
-      if (type === 'number' && limits.min !== undefined && value < limits.min) {
-        notify(`${labelText}: минимальное значение ${limits.min}`, 'error');
-        input.value = item.options[name];
-        return;
-      }
-      if (type === 'number' && limits.max !== undefined && value > limits.max) {
-        notify(`${labelText}: максимальное значение ${limits.max}`, 'error');
-        input.value = item.options[name];
-        return;
-      }
-
-      if (type === 'number') value = Math.round(value);
-
-      try {
-        await updateLayoutElement(layoutId, item.key, { [name]: value });
-        item.options[name] = value;
-        drawElement(item.key);
-        setStatus(`Параметр «${labelText}» обновлён.`);
-      } catch (error) {
-        console.error(error);
-        notify(error.message || 'Не удалось обновить элемент', 'error');
-        input.value = item.options[name] ?? '';
-      }
-    });
-
-    label.appendChild(input);
-    propertiesContainer.appendChild(label);
+    const deleteElementButton = document.createElement('button');
+    deleteElementButton.type = 'button';
+    deleteElementButton.className = 'element-delete-button';
+    deleteElementButton.textContent = 'Удалить элемент';
+    deleteElementButton.addEventListener('click', () => removeElement(item.key));
+    propertiesContainer.appendChild(deleteElementButton);
   }
 
   function resetCanvas() {
@@ -211,7 +281,7 @@ export function initEditor(notify) {
     updateActionButtons();
     setStatus(local
       ? 'Файл выбран. Нажми «Создать макет», чтобы загрузить его на сервер.'
-      : 'Ссылка проверена. Нажми «Создать макет».');
+      : 'Ссылка выбрана. Нажми «Создать макет».');
   }
 
   useUrlButton.addEventListener('click', () => {
@@ -223,13 +293,12 @@ export function initEditor(notify) {
       notify('Введи корректную ссылку HTTP или HTTPS', 'error');
       return;
     }
-
     const image = new Image();
     image.onload = () => {
       fileInput.value = '';
       fileName.textContent = 'Файл не выбран';
-      if (blobUrl) URL.revokeObjectURL(blobUrl);
-      blobUrl = null;
+      if (backgroundBlobUrl) URL.revokeObjectURL(backgroundBlobUrl);
+      backgroundBlobUrl = null;
       selectBackground(value);
       notify('Фоновое изображение выбрано');
     };
@@ -240,48 +309,39 @@ export function initEditor(notify) {
   fileInput.addEventListener('change', () => {
     const file = fileInput.files?.[0];
     if (!file) return;
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      notify('Поддерживаются JPG, PNG и WEBP', 'error');
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
+      notify('Поддерживаются JPG, PNG и WEBP до 10 МБ', 'error');
       fileInput.value = '';
       updateActionButtons();
       return;
     }
-    if (file.size > 10 * 1024 * 1024) {
-      notify('Размер изображения не должен превышать 10 МБ', 'error');
-      fileInput.value = '';
-      updateActionButtons();
-      return;
-    }
-    if (blobUrl) URL.revokeObjectURL(blobUrl);
-    blobUrl = URL.createObjectURL(file);
+    if (backgroundBlobUrl) URL.revokeObjectURL(backgroundBlobUrl);
+    backgroundBlobUrl = URL.createObjectURL(file);
     fileName.textContent = file.name;
-    selectBackground(blobUrl, true);
+    selectBackground(backgroundBlobUrl, true);
   });
 
   createButton.addEventListener('click', async () => {
     createButton.disabled = true;
     setStatus('Создаём макет...');
-
     try {
       if (fileInput.files?.[0]) {
-        const uploaded = await uploadBackground(fileInput.files[0]);
+        const uploaded = await uploadImage(fileInput.files[0]);
         if (!uploaded?.url) throw new Error('Сервер не вернул ссылку на изображение');
         backgroundUrl = uploaded.url;
       }
       if (!backgroundUrl) throw new Error('Сначала выбери фоновое изображение');
-
       const result = await createLayout(backgroundUrl);
       if (!result?.layoutId) throw new Error('Сервер не вернул идентификатор макета');
-
       layoutId = result.layoutId;
       updateActionButtons();
-      renderTools(); // ВАЖНО: разблокируем инструменты после создания макета.
+      renderTools();
       setStatus('Макет создан. Теперь можно добавлять элементы.');
       notify('Макет создан');
     } catch (error) {
       console.error(error);
       setStatus(error.message);
-      notify(error.message, 'error');
+      notify(error.message || 'Не удалось создать макет', 'error');
       updateActionButtons();
     }
   });
@@ -307,26 +367,10 @@ export function initEditor(notify) {
     return options;
   }
 
-  function previewText(item) {
-    const labels = {
-      Time: '12:45',
-      Mday: '18',
-      MonYear: 'ДЕКАБРЬ 2026',
-      Week: 'ПЯТНИЦА',
-      Temperature: '+18°',
-      Weather: 'Погода',
-      NetData: 'Данные',
-    };
-    if (item.type === 'Text') return item.options.text || 'Текст';
-    if (item.type === 'Image') return item.options.url ? 'Изображение' : '＋ Изображение';
-    return labels[item.type] || item.type;
-  }
-
   function drawElement(key) {
     const item = elements.get(key);
     if (!item) return;
-
-    let node = canvas.querySelector(`[data-key="${CSS.escape(key)}"]`);
+    let node = [...canvas.querySelectorAll('.canvas-element')].find((el) => el.dataset.key === key);
     if (!node) {
       node = document.createElement('div');
       node.className = 'canvas-element';
@@ -335,83 +379,153 @@ export function initEditor(notify) {
         event.stopPropagation();
         selectElement(key);
       });
-      node.addEventListener('pointerdown', (event) => startDrag(event, key));
+      node.addEventListener('pointerdown', (event) => {
+        if (event.target.closest('.resize-handle')) return;
+        startMove(event, key);
+      });
       canvas.appendChild(node);
     }
 
     const options = item.options;
-    node.style.left = `${options.x / 800 * 100}%`;
-    node.style.top = `${options.y / 1280 * 100}%`;
-    node.style.width = `${options.width / 800 * 100}%`;
-    node.style.height = `${options.height / 1280 * 100}%`;
+    node.style.left = `${options.x / DISPLAY_WIDTH * 100}%`;
+    node.style.top = `${options.y / DISPLAY_HEIGHT * 100}%`;
+    node.style.width = `${options.width / DISPLAY_WIDTH * 100}%`;
+    node.style.height = `${options.height / DISPLAY_HEIGHT * 100}%`;
     node.style.color = options.fontColor || '#FFFFFF';
     node.style.backgroundColor = options.bgColor || 'transparent';
-    node.style.fontSize = `${Math.max(8, options.fontSize * 0.35)}px`;
+    node.style.fontSize = `${Math.max(8, (options.fontSize || 24) * 0.35)}px`;
     node.style.textAlign = options.align === 0 ? 'left' : options.align === 1 ? 'right' : 'center';
-    node.textContent = previewText(item);
+    node.textContent = item.type === 'Text' ? (options.text || 'Текст')
+      : item.type === 'Image' ? (options.url ? 'Изображение' : '＋ Изображение')
+      : ({ Time: '12:45', Mday: '18', MonYear: 'ДЕКАБРЬ 2026', Week: 'ПЯТНИЦА', Temperature: '+18°', Weather: 'Погода', NetData: 'Данные' }[item.type] || item.type);
+
+    if (item.type === 'Image' && options.url) {
+      node.textContent = '';
+      const image = document.createElement('img');
+      image.src = options.url;
+      image.alt = 'Элемент изображения';
+      image.draggable = false;
+      node.appendChild(image);
+    }
     node.classList.toggle('selected', selectedKey === key);
+    if (selectedKey === key) addResizeHandles(node);
+    else node.querySelectorAll('.resize-handle').forEach((handle) => handle.remove());
+  }
+
+  function addResizeHandles(node) {
+    node.querySelectorAll('.resize-handle').forEach((handle) => handle.remove());
+    RESIZE_HANDLES.forEach((direction) => {
+      const handle = document.createElement('button');
+      handle.type = 'button';
+      handle.className = `resize-handle resize-${direction}`;
+      handle.setAttribute('aria-label', `Изменить размер: ${direction}`);
+      handle.addEventListener('pointerdown', (event) => startResize(event, node.dataset.key, direction));
+      handle.addEventListener('click', (event) => event.stopPropagation());
+      node.appendChild(handle);
+    });
   }
 
   function selectElement(key) {
     selectedKey = key;
     canvas.querySelectorAll('.canvas-element').forEach((node) => {
       node.classList.toggle('selected', node.dataset.key === key);
+      if (node.dataset.key === key) addResizeHandles(node);
+      else node.querySelectorAll('.resize-handle').forEach((handle) => handle.remove());
     });
     renderProperties();
   }
 
-  function startDrag(event, key) {
+  async function persistGeometry(item, previous) {
+    try {
+      await updateLayoutElement(layoutId, item.key, {
+        x: item.options.x, y: item.options.y,
+        width: item.options.width, height: item.options.height,
+      });
+      setStatus('Размер и положение элемента сохранены.');
+    } catch (error) {
+      item.options = { ...previous };
+      drawElement(item.key);
+      notify(error.message || 'Не удалось сохранить изменения элемента', 'error');
+    }
+    renderProperties();
+  }
+
+  function startMove(event, key) {
     if (event.button !== 0 || !layoutId) return;
     event.preventDefault();
     event.stopPropagation();
     selectElement(key);
-
     const item = elements.get(key);
+    const initial = { ...item.options };
     const rect = canvas.getBoundingClientRect();
     const startX = event.clientX;
     const startY = event.clientY;
-    const initialX = item.options.x;
-    const initialY = item.options.y;
-
     const move = (moveEvent) => {
-      const dx = (moveEvent.clientX - startX) / rect.width * 800;
-      const dy = (moveEvent.clientY - startY) / rect.height * 1280;
-      item.options.x = Math.max(0, Math.min(800 - item.options.width, Math.round(initialX + dx)));
-      item.options.y = Math.max(0, Math.min(1280 - item.options.height, Math.round(initialY + dy)));
+      const dx = (moveEvent.clientX - startX) / rect.width * DISPLAY_WIDTH;
+      const dy = (moveEvent.clientY - startY) / rect.height * DISPLAY_HEIGHT;
+      item.options.x = Math.max(0, Math.min(DISPLAY_WIDTH - item.options.width, Math.round(initial.x + dx)));
+      item.options.y = Math.max(0, Math.min(DISPLAY_HEIGHT - item.options.height, Math.round(initial.y + dy)));
       drawElement(key);
     };
-
-    const up = async () => {
+    const up = () => {
       window.removeEventListener('pointermove', move);
-      try {
-        await updateLayoutElement(layoutId, key, {
-          x: item.options.x,
-          y: item.options.y,
-        });
-        setStatus('Положение элемента сохранено.');
-      } catch (error) {
-        console.error(error);
-        notify(error.message || 'Не удалось сохранить положение элемента', 'error');
-      }
-      renderProperties();
+      persistGeometry(item, initial);
     };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up, { once: true });
+  }
 
+  function startResize(event, key, direction) {
+    if (event.button !== 0 || !layoutId) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const item = elements.get(key);
+    const initial = { ...item.options };
+    const rect = canvas.getBoundingClientRect();
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const move = (moveEvent) => {
+      const dx = (moveEvent.clientX - startX) / rect.width * DISPLAY_WIDTH;
+      const dy = (moveEvent.clientY - startY) / rect.height * DISPLAY_HEIGHT;
+      let left = initial.x, top = initial.y;
+      let right = initial.x + initial.width, bottom = initial.y + initial.height;
+      if (direction.includes('e')) right = Math.max(left + 1, Math.min(DISPLAY_WIDTH, initial.x + initial.width + dx));
+      if (direction.includes('s')) bottom = Math.max(top + 1, Math.min(DISPLAY_HEIGHT, initial.y + initial.height + dy));
+      if (direction.includes('w')) left = Math.max(0, Math.min(right - 1, initial.x + dx));
+      if (direction.includes('n')) top = Math.max(0, Math.min(bottom - 1, initial.y + dy));
+      item.options.x = Math.round(left);
+      item.options.y = Math.round(top);
+      item.options.width = Math.max(1, Math.round(right - left));
+      item.options.height = Math.max(1, Math.round(bottom - top));
+      drawElement(key);
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      persistGeometry(item, initial);
+    };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up, { once: true });
   }
 
   async function addElement(type) {
-    if (!layoutId) {
-      notify('Сначала создай макет', 'error');
-      return;
-    }
-
-    const key = `${type.toLowerCase()}-${++counter}`;
+    if (!layoutId) return;
     const options = getDefaultOptions(type);
+    if (type === 'Image') {
+      const imageUrl = window.prompt('Укажи публичный URL изображения. После добавления его также можно будет загрузить с компьютера в свойствах элемента:');
+      if (!imageUrl) return;
+      try {
+        const parsed = new URL(imageUrl.trim());
+        if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error();
+        options.url = parsed.href;
+      } catch {
+        notify('Для изображения нужен корректный публичный URL HTTP или HTTPS', 'error');
+        return;
+      }
+    }
+    const key = `${type.toLowerCase()}-${++counter}`;
     const button = [...toolsContainer.querySelectorAll('.tool-button')]
-      .find((element) => element.getAttribute('aria-label') === `Добавить ${TYPES.find((item) => item.type === type).label}`);
+      .find((el) => el.getAttribute('aria-label') === `Добавить ${TYPES.find((item) => item.type === type).label}`);
     if (button) button.disabled = true;
-
     try {
       await addLayoutElement(layoutId, type, key, options);
       elements.set(key, { key, type, options });
@@ -420,16 +534,42 @@ export function initEditor(notify) {
       setStatus(`Добавлен элемент «${TYPES.find((item) => item.type === type).label}».`);
       notify('Элемент добавлен');
     } catch (error) {
-      console.error(error);
       counter -= 1;
+      console.error(error);
       notify(error.message || 'Не удалось добавить элемент', 'error');
     } finally {
       renderTools();
     }
   }
 
-  canvas.addEventListener('click', () => {
-    selectElement(null);
+  async function removeElement(key) {
+    if (!layoutId || !elements.has(key)) return;
+    const item = elements.get(key);
+    if (!window.confirm(`Удалить элемент «${TYPES.find((entry) => entry.type === item.type)?.label || item.type}»?`)) return;
+    const button = propertiesContainer.querySelector('.element-delete-button');
+    if (button) button.disabled = true;
+    try {
+      await deleteLayoutElement(layoutId, key);
+      elements.delete(key);
+      canvas.querySelectorAll('.canvas-element').forEach((node) => {
+        if (node.dataset.key === key) node.remove();
+      });
+      selectedKey = null;
+      renderProperties();
+      await sendLayout(layoutId);
+      setStatus('Элемент удалён и обновлён на устройстве.');
+      notify('Элемент удалён');
+    } catch (error) {
+      console.error(error);
+      notify(error.message || 'Не удалось удалить элемент', 'error');
+      if (elements.has(key)) renderProperties();
+    }
+  }
+
+  canvas.addEventListener('click', (event) => {
+    if (event.target === canvas || event.target === preview || event.target === placeholder) {
+      selectElement(null);
+    }
   });
 
   sendButton.addEventListener('click', async () => {
@@ -448,20 +588,23 @@ export function initEditor(notify) {
   });
 
   deleteButton.addEventListener('click', async () => {
-    if (!layoutId) return;
+    if (!layoutId || !window.confirm('Удалить весь макет?')) return;
     deleteButton.disabled = true;
     try {
       await deleteLayout(layoutId);
       resetCanvas();
       backgroundUrl = '';
+      fileInput.value = '';
+      fileName.textContent = 'Файл не выбран';
       preview.hidden = true;
+      preview.removeAttribute('src');
       placeholder.hidden = false;
       caption.textContent = 'Фоновое изображение не выбрано';
       setStatus('Макет удалён.');
       notify('Макет удалён');
     } catch (error) {
       console.error(error);
-      notify(error.message || 'Ошибка удаления', 'error');
+      notify(error.message || 'Ошибка удаления макета', 'error');
       deleteButton.disabled = false;
     }
   });

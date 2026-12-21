@@ -1,39 +1,93 @@
 const API_URL = '/api/divoom';
 
-async function sendRequest(endpoint, { method = 'POST', data = null, isForm = false } = {}) {
+async function request(endpoint, { method = 'GET', data = null, isFormData = false } = {}) {
   const options = { method, headers: {} };
-  if (isForm) options.body = data;
-  else if (data !== null) {
-    options.headers['Content-Type'] = 'application/json';
-    options.body = JSON.stringify(data);
+
+  if (data !== null) {
+    if (isFormData) {
+      options.body = data;
+    } else {
+      options.headers['Content-Type'] = 'application/json';
+      options.body = JSON.stringify(data);
+    }
   }
+
   const response = await fetch(`${API_URL}${endpoint}`, options);
   const responseText = await response.text();
   let result = null;
-  try { result = responseText ? JSON.parse(responseText) : null; }
-  catch { result = responseText; }
-  if (!response.ok) {
-    throw new Error(result?.error || result?.message || `Ошибка сервера: ${response.status}`);
+
+  try {
+    result = responseText ? JSON.parse(responseText) : null;
+  } catch {
+    result = responseText;
   }
+
+  if (!response.ok) {
+    throw new Error(
+      result?.error || result?.message || `Ошибка сервера: ${response.status}`,
+    );
+  }
+
   return result;
 }
 
-export const changeBrightness = (brightness) => sendRequest('/brightness', { data: { brightness } });
-export const turnOn = () => sendRequest('/screen/on');
-export const turnOff = () => sendRequest('/screen/off');
-export const setMirrorMode = (mode) => sendRequest('/screen/mirror', { data: { mode } });
-export const setHourMode = (mode) => sendRequest('/screen/hour', { data: { mode } });
-export const setWeatherLocation = (longitude, latitude) => sendRequest('/screen/weather', { data: { longitude, latitude } });
+function post(endpoint, data = null) {
+  return request(endpoint, { method: 'POST', data });
+}
 
-export function uploadBackground(file) {
+export function changeBrightness(brightness) {
+  return post('/brightness', { brightness });
+}
+export function turnOn() {
+  return post('/screen/on');
+}
+export function turnOff() {
+  return post('/screen/off');
+}
+export function setMirrorMode(mode) {
+  return post('/screen/mirror', { mode });
+}
+export function setHourMode(mode) {
+  return post('/screen/hour', { mode });
+}
+export function setWeatherLocation(longitude, latitude) {
+  return post('/screen/weather', { longitude, latitude });
+}
+
+export async function uploadImage(file) {
   const formData = new FormData();
   formData.append('image', file);
-  return sendRequest('/upload', { data: formData, isForm: true });
+  return request('/upload', { method: 'POST', data: formData, isFormData: true });
 }
-export const createLayout = (backgroundUrl) => sendRequest('/layout', { data: { backgroundUrl } });
-export const addLayoutElement = (layoutId, type, key, options) =>
-  sendRequest(`/layout/${encodeURIComponent(layoutId)}/elements`, { data: { type, key, options } });
-export const updateLayoutElement = (layoutId, key, options) =>
-  sendRequest(`/layout/${encodeURIComponent(layoutId)}/elements/${encodeURIComponent(key)}`, { method: 'PATCH', data: { options } });
-export const sendLayout = (layoutId) => sendRequest(`/layout/${encodeURIComponent(layoutId)}/send`);
-export const deleteLayout = (layoutId) => sendRequest(`/layout/${encodeURIComponent(layoutId)}`, { method: 'DELETE' });
+
+export async function createLayout(backgroundUrl) {
+  return post('/layout', { backgroundUrl });
+}
+
+export async function addLayoutElement(layoutId, type, key, options) {
+  return post(`/layout/${encodeURIComponent(layoutId)}/elements`, {
+    type, key, options,
+  });
+}
+
+export async function updateLayoutElement(layoutId, key, options) {
+  return request(
+    `/layout/${encodeURIComponent(layoutId)}/elements/${encodeURIComponent(key)}`,
+    { method: 'PATCH', data: { options } },
+  );
+}
+
+export async function deleteLayoutElement(layoutId, key) {
+  return request(
+    `/layout/${encodeURIComponent(layoutId)}/elements/${encodeURIComponent(key)}`,
+    { method: 'DELETE' },
+  );
+}
+
+export async function sendLayout(layoutId) {
+  return post(`/layout/${encodeURIComponent(layoutId)}/send`);
+}
+
+export async function deleteLayout(layoutId) {
+  return request(`/layout/${encodeURIComponent(layoutId)}`, { method: 'DELETE' });
+}
