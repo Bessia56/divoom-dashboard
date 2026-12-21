@@ -42,6 +42,16 @@ const DISPLAY_WIDTH = 800;
 const DISPLAY_HEIGHT = 1280;
 const RESIZE_HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
 
+const SUPPORTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
+
+function validateImageFile(file) {
+  if (!SUPPORTED_TYPES.includes(file.type) || file.size > MAX_FILE_SIZE) {
+    return 'Поддерживаются JPG, PNG и WEBP размером до 10 МБ.';
+  }
+  return null;
+}
+
 export function initEditor(notify) {
   const $ = (id) => document.getElementById(id);
   const canvas = $('editor-canvas');
@@ -73,7 +83,21 @@ export function initEditor(notify) {
   function updateElementQueued(id, key, options) {
     pendingUpdates += 1;
     updateActionButtons();
-    const task = updateQueue.then(() => updateLayoutElement(id, key, options));
+
+    // PATCH и отправка композиции выполняются строго друг за другом.
+    // Это не позволяет отправить на устройство старое состояние макета.
+    const task = updateQueue.then(async () => {
+      await updateLayoutElement(id, key, options);
+      try {
+        await sendLayout(id);
+        setStatus('Изменения сохранены и отправлены на устройство.');
+      } catch (error) {
+        console.error('Элемент сохранён, но отправка макета не удалась:', error);
+        setStatus('Изменения сохранены, но не удалось отправить макет на устройство.');
+        notify('Изменения сохранены, но не удалось отправить макет на устройство.', 'error');
+      }
+    });
+
     updateQueue = task.catch(() => {});
     return task.finally(() => {
       pendingUpdates -= 1;
@@ -140,7 +164,7 @@ export function initEditor(notify) {
         item.options = next;
         drawElement(item.key);
         renderProperties();
-        setStatus(`Параметр «${labelText}» обновлён.`);
+        setStatus(`Параметр «${labelText}» сохранён и отправлен на устройство.`);
       } catch (error) {
         console.error(error);
         notify(error.message || 'Не удалось обновить элемент', 'error');
@@ -183,7 +207,7 @@ export function initEditor(notify) {
         item.options = next;
         drawElement(item.key);
         renderProperties();
-        setStatus(`${labelText}: ${newValue} px.`);
+        setStatus(`${labelText}: ${newValue} px. Изменение отправлено на устройство.`);
       } catch (error) {
         console.error(error);
         notify(error.message || 'Не удалось изменить размер', 'error');
@@ -221,8 +245,9 @@ export function initEditor(notify) {
       upload.addEventListener('change', async () => {
         const file = upload.files?.[0];
         if (!file) return;
-        if (file.size > 10 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-          notify('Выбери JPG, PNG или WEBP размером до 10 МБ', 'error');
+        const error = validateImageFile(file);
+        if (error) {
+          notify(error, 'error');
           upload.value = '';
           return;
         }
@@ -324,8 +349,9 @@ export function initEditor(notify) {
   fileInput.addEventListener('change', () => {
     const file = fileInput.files?.[0];
     if (!file) return;
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
-      notify('Поддерживаются JPG, PNG и WEBP до 10 МБ', 'error');
+    const error = validateImageFile(file);
+    if (error) {
+      notify(error, 'error');
       fileInput.value = '';
       updateActionButtons();
       return;
@@ -456,7 +482,7 @@ export function initEditor(notify) {
         x: item.options.x, y: item.options.y,
         width: item.options.width, height: item.options.height,
       });
-      setStatus('Размер и положение элемента сохранены.');
+      setStatus('Размер и положение сохранены и отправлены на устройство.');
     } catch (error) {
       item.options = { ...previous };
       drawElement(item.key);
@@ -522,20 +548,149 @@ export function initEditor(notify) {
     window.addEventListener('pointerup', up, { once: true });
   }
 
+  function requestImageSource() {
+    return new Promise((resolve) => {
+      const dialog = document.createElement('dialog');
+      dialog.className = 'image-source-dialog';
+      dialog.innerHTML = `
+        <form method="dialog" class="image-source-form">
+          <div class="image-source-heading">
+            <h3>Добавить изображение</h3>
+            <p>Выбери файл с компьютера или укажи публичную ссылку.</p>
+          </div>
+          <label class="image-source-upload">
+            <span class="image-source-upload-icon">＋</span>
+            <strong>Выбрать файл</strong>
+            <small>JPG, PNG или WEBP · до 10 МБ</small>
+            <input class="image-source-file" type="file" accept="image/jpeg,image/png,image/webp" />
+          </label>
+          <p class="image-source-filename">Файл не выбран</p>
+          <div class="image-source-divider">или ссылка</div>
+          <label class="image-source-url-label">
+            URL изображения
+            <input class="image-source-url" type="url" placeholder="https://example.com/image.jpg" />
+          </label>
+          <p class="image-source-error" role="alert"></p>
+          <div class="image-source-actions">
+            <button class="image-source-cancel" type="button">Отмена</button>
+            <button class="image-source-submit" value="default">Добавить изображение</button>
+          </div>
+        </form>`;
+
+      const form = dialog.querySelector('form');
+      const fileInput = dialog.querySelector('.image-source-file');
+      const fileName = dialog.querySelector('.image-source-filename');
+      const urlInput = dialog.querySelector('.image-source-url');
+      const errorNode = dialog.querySelector('.image-source-error');
+      const submitButton = dialog.querySelector('.image-source-submit');
+      let settled = false;
+
+      const finish = (value) => {
+        if (settled) return;
+        settled = true;
+        dialog.close();
+        dialog.remove();
+        resolve(value);
+      };
+
+      fileInput.addEventListener('change', () => {
+        const file = fileInput.files?.[0];
+        if (!file) {
+          fileName.textContent = 'Файл не выбран';
+          return;
+        }
+        urlInput.value = '';
+        fileName.textContent = file.name;
+        errorNode.textContent = '';
+      });
+
+      urlInput.addEventListener('input', () => {
+        if (urlInput.value.trim()) {
+          fileInput.value = '';
+          fileName.textContent = 'Файл не выбран';
+        }
+        errorNode.textContent = '';
+      });
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const file = fileInput.files?.[0];
+        const url = urlInput.value.trim();
+
+        if (!file && !url) {
+          errorNode.textContent = 'Выбери файл или укажи ссылку.';
+          return;
+        }
+
+        if (file) {
+          const error = validateImageFile(file);
+          if (error) {
+            errorNode.textContent = error;
+            return;
+          }
+          submitButton.disabled = true;
+          submitButton.textContent = 'Загружаем файл…';
+          try {
+            const uploaded = await uploadImage(file);
+            if (!uploaded?.url) throw new Error('Сервер не вернул ссылку на изображение.');
+            finish({ url: uploaded.url });
+          } catch (error) {
+            submitButton.disabled = false;
+            submitButton.textContent = 'Добавить изображение';
+            errorNode.textContent = error.message || 'Не удалось загрузить изображение.';
+          }
+          return;
+        }
+
+        let parsed;
+        try {
+          parsed = new URL(url);
+          if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error();
+        } catch {
+          errorNode.textContent = 'Укажи корректную ссылку HTTP или HTTPS.';
+          return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.textContent = 'Проверяем ссылку…';
+        const image = new Image();
+        const checkTimeout = setTimeout(() => {
+          image.src = '';
+          submitButton.disabled = false;
+          submitButton.textContent = 'Добавить изображение';
+          errorNode.textContent = 'Превышено время ожидания ответа сервера.';
+        }, 8000);
+        image.onload = () => {
+          clearTimeout(checkTimeout);
+          finish({ url: parsed.href });
+        };
+        image.onerror = () => {
+          clearTimeout(checkTimeout);
+          submitButton.disabled = false;
+          submitButton.textContent = 'Добавить изображение';
+          errorNode.textContent = 'Не удалось загрузить изображение по этой ссылке.';
+        };
+        image.src = parsed.href;
+      });
+
+      dialog.querySelector('.image-source-cancel').addEventListener('click', () => finish(null));
+      dialog.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        finish(null);
+      });
+      dialog.addEventListener('close', () => finish(null));
+      document.body.appendChild(dialog);
+      dialog.showModal();
+    });
+  }
+
   async function addElement(type) {
     if (!layoutId) return;
     const options = getDefaultOptions(type);
     if (type === 'Image') {
-      const imageUrl = window.prompt('Укажи публичный URL изображения. После добавления его также можно будет загрузить с компьютера в свойствах элемента:');
-      if (!imageUrl) return;
-      try {
-        const parsed = new URL(imageUrl.trim());
-        if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error();
-        options.url = parsed.href;
-      } catch {
-        notify('Для изображения нужен корректный публичный URL HTTP или HTTPS', 'error');
-        return;
-      }
+      const source = await requestImageSource();
+      if (!source) return;
+      options.url = source.url;
     }
     const key = `${type.toLowerCase()}-${++counter}`;
     const button = [...toolsContainer.querySelectorAll('.tool-button')]
