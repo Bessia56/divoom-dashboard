@@ -1,6 +1,7 @@
 const {
   addLayoutElement,
   updateLayoutElement,
+  deleteLayoutElement,
 } = require('../services/divoom.service');
 
 /**
