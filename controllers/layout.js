@@ -22,23 +22,37 @@ function createLayoutController(req, res) {
   });
 }
 
-/**
- * Отправляет существующий макет на устройство Divoom.
- *
- * @param {Object} req - HTTP-запрос Express.
- * @param {Object} res - HTTP-ответ Express.
- * @returns {Promise<void>}
- */
 async function sendLayoutController(req, res) {
   const { layoutId } = req.params;
 
-  await sendLayout(layoutId);
+  const result = await sendLayout(layoutId);
+
+  console.log('Divoom send result:', result);
 
   res.status(200).json({
-    message: 'Layout sent successfully',
+    message: 'Layout send request completed',
     layoutId,
+    result,
   });
 }
+
+// /**
+//  * Отправляет существующий макет на устройство Divoom.
+//  *
+//  * @param {Object} req - HTTP-запрос Express.
+//  * @param {Object} res - HTTP-ответ Express.
+//  * @returns {Promise<void>}
+//  */
+// async function sendLayoutController(req, res) {
+//   const { layoutId } = req.params;
+
+//   await sendLayout(layoutId);
+
+//   res.status(200).json({
+//     message: 'Layout sent successfully',
+//     layoutId,
+//   });
+// }
 
 /**
  * Удаляет макет из памяти сервера.

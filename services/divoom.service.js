@@ -197,8 +197,17 @@ async function addLayoutElement(layoutId, type, key, options) {
 async function sendLayout(layoutId) {
   const layout = getLayout(layoutId);
 
+  const convertDisplayElement = require('divoom-api/src/converters/displayElementConverter');
+
+  const displayList = layout.elements.map((element, index) =>
+    convertDisplayElement(element, index + 1),
+  );
+
+  console.log('DispList before send:', JSON.stringify(displayList, null, 2));
+
   return await layout.send();
 }
+
 
 /**
  * Создаёт и отправляет готовую композицию на дисплей.
@@ -267,6 +276,7 @@ function deleteLayoutElement(layoutId, key) {
 
   return isRemoved;
 }
+
 
 
 module.exports = {
