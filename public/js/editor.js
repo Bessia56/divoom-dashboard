@@ -75,26 +75,30 @@ export function initEditor(notify) {
   let selectedKey = null;
   let backgroundBlobUrl = null;
   const elements = new Map();
-  // Все PATCH-запросы выполняются последовательно. Отправка макета
-  // ожидает завершения очереди, чтобы устройство получило последние параметры.
+  // Все изменения макета и отправки выполняются последовательно, чтобы
+  // устройство получало актуальное состояние после каждого изменения.
   let updateQueue = Promise.resolve();
   let pendingUpdates = 0;
 
-  function updateElementQueued(id, key, options) {
+  function queueLayoutChange(id, change, successMessage, { send = true } = {}) {
     pendingUpdates += 1;
     updateActionButtons();
 
-    // PATCH и отправка композиции выполняются строго друг за другом.
-    // Это не позволяет отправить на устройство старое состояние макета.
     const task = updateQueue.then(async () => {
-      await updateLayoutElement(id, key, options);
+      await change();
+      if (!send) {
+        setStatus(successMessage);
+        return true;
+      }
       try {
         await sendLayout(id);
-        setStatus('Изменения сохранены и отправлены на устройство.');
+        setStatus(successMessage);
+        return true;
       } catch (error) {
-        console.error('Элемент сохранён, но отправка макета не удалась:', error);
-        setStatus('Изменения сохранены, но не удалось отправить макет на устройство.');
+        console.error('Макет сохранён, но отправка на устройство не удалась:', error);
+        setStatus('Изменения сохранены, но не удалось отправить макет на устройство. Нажми «Отправить на устройство», чтобы повторить попытку.');
         notify('Изменения сохранены, но не удалось отправить макет на устройство.', 'error');
+        return false;
       }
     });
 
@@ -110,7 +114,7 @@ export function initEditor(notify) {
   function updateActionButtons() {
     createButton.disabled = Boolean(layoutId) || (!backgroundUrl && !fileInput.files?.[0]);
     sendButton.disabled = !layoutId || pendingUpdates > 0;
-    deleteButton.disabled = !layoutId;
+    deleteButton.disabled = !layoutId || pendingUpdates > 0;
   }
 
   function renderTools() {
@@ -160,11 +164,14 @@ export function initEditor(notify) {
       if (name === 'width') next.x = Math.min(next.x, DISPLAY_WIDTH - value);
       if (name === 'height') next.y = Math.min(next.y, DISPLAY_HEIGHT - value);
       try {
-        await updateElementQueued(layoutId, item.key, { [name]: value, ...(name === 'width' ? { x: next.x } : {}), ...(name === 'height' ? { y: next.y } : {}) });
+        await queueLayoutChange(
+          layoutId,
+          () => updateLayoutElement(layoutId, item.key, { [name]: value, ...(name === 'width' ? { x: next.x } : {}), ...(name === 'height' ? { y: next.y } : {}) }),
+          'Изменения элемента сохранены и отправлены на устройство.',
+        );
         item.options = next;
         drawElement(item.key);
         renderProperties();
-        setStatus(`Параметр «${labelText}» сохранён и отправлен на устройство.`);
       } catch (error) {
         console.error(error);
         notify(error.message || 'Не удалось обновить элемент', 'error');
@@ -203,11 +210,14 @@ export function initEditor(notify) {
         const patch = { [name]: newValue };
         if (name === 'width') patch.x = next.x;
         if (name === 'height') patch.y = next.y;
-        await updateElementQueued(layoutId, item.key, patch);
+        await queueLayoutChange(
+          layoutId,
+          () => updateLayoutElement(layoutId, item.key, patch),
+          'Размер элемента сохранён и отправлен на устройство.',
+        );
         item.options = next;
         drawElement(item.key);
         renderProperties();
-        setStatus(`${labelText}: ${newValue} px. Изменение отправлено на устройство.`);
       } catch (error) {
         console.error(error);
         notify(error.message || 'Не удалось изменить размер', 'error');
@@ -254,11 +264,15 @@ export function initEditor(notify) {
         try {
           const uploaded = await uploadImage(file);
           if (!uploaded?.url) throw new Error('Сервер не вернул URL изображения');
-          await updateElementQueued(layoutId, item.key, { url: uploaded.url });
+          const sent = await queueLayoutChange(
+            layoutId,
+            () => updateLayoutElement(layoutId, item.key, { url: uploaded.url }),
+            'Изображение обновлено и отправлено на устройство.',
+          );
           item.options.url = uploaded.url;
           drawElement(item.key);
           renderProperties();
-          notify('Изображение загружено');
+          if (sent) notify('Изображение загружено и отправлено на устройство');
         } catch (error) {
           console.error(error);
           notify(error.message || 'Не удалось загрузить изображение', 'error');
@@ -478,11 +492,14 @@ export function initEditor(notify) {
 
   async function persistGeometry(item, previous) {
     try {
-      await updateElementQueued(layoutId, item.key, {
-        x: item.options.x, y: item.options.y,
-        width: item.options.width, height: item.options.height,
-      });
-      setStatus('Размер и положение сохранены и отправлены на устройство.');
+      await queueLayoutChange(
+        layoutId,
+        () => updateLayoutElement(layoutId, item.key, {
+          x: item.options.x, y: item.options.y,
+          width: item.options.width, height: item.options.height,
+        }),
+        'Размер и положение сохранены и отправлены на устройство.',
+      );
     } catch (error) {
       item.options = { ...previous };
       drawElement(item.key);
@@ -697,12 +714,15 @@ export function initEditor(notify) {
       .find((el) => el.getAttribute('aria-label') === `Добавить ${TYPES.find((item) => item.type === type).label}`);
     if (button) button.disabled = true;
     try {
-      await addLayoutElement(layoutId, type, key, options);
+      const sent = await queueLayoutChange(
+        layoutId,
+        () => addLayoutElement(layoutId, type, key, options),
+        `Элемент «${TYPES.find((item) => item.type === type).label}» добавлен и отправлен на устройство.`,
+      );
       elements.set(key, { key, type, options });
       drawElement(key);
       selectElement(key);
-      setStatus(`Добавлен элемент «${TYPES.find((item) => item.type === type).label}».`);
-      notify('Элемент добавлен');
+      if (sent) notify('Элемент добавлен');
     } catch (error) {
       counter -= 1;
       console.error(error);
@@ -719,16 +739,18 @@ export function initEditor(notify) {
     const button = propertiesContainer.querySelector('.element-delete-button');
     if (button) button.disabled = true;
     try {
-      await deleteLayoutElement(layoutId, key);
+      const sent = await queueLayoutChange(
+        layoutId,
+        () => deleteLayoutElement(layoutId, key),
+        'Элемент удалён и макет отправлен на устройство.',
+      );
       elements.delete(key);
       canvas.querySelectorAll('.canvas-element').forEach((node) => {
         if (node.dataset.key === key) node.remove();
       });
       selectedKey = null;
       renderProperties();
-      await sendLayout(layoutId);
-      setStatus('Элемент удалён и обновлён на устройстве.');
-      notify('Элемент удалён');
+      if (sent) notify('Элемент удалён');
     } catch (error) {
       console.error(error);
       notify(error.message || 'Не удалось удалить элемент', 'error');
@@ -744,18 +766,17 @@ export function initEditor(notify) {
 
   sendButton.addEventListener('click', async () => {
     if (!layoutId) return;
-    sendButton.disabled = true;
     try {
-      setStatus('Сохраняем изменения перед отправкой...');
-      await updateQueue;
-      await sendLayout(layoutId);
-      setStatus('Макет отправлен на устройство.');
-      notify('Макет отправлен на Divoom');
+      const sent = await queueLayoutChange(
+        layoutId,
+        async () => {},
+        'Макет отправлен на устройство.',
+        { send: true },
+      );
+      if (sent) notify('Макет отправлен на Divoom');
     } catch (error) {
       console.error(error);
       notify(error.message || 'Ошибка отправки макета', 'error');
-    } finally {
-      sendButton.disabled = false;
     }
   });
 

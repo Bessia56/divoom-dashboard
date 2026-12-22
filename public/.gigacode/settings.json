@@ -3,5 +3,6 @@
     "allow": [
       "Skill(review)"
     ]
-  }
+  },
+  "$version": 4
 }

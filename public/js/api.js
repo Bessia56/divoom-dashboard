@@ -85,7 +85,10 @@ export async function deleteLayoutElement(layoutId, key) {
 }
 
 export async function sendLayout(layoutId) {
-  return post(`/layout/${encodeURIComponent(layoutId)}/send`);
+  // The endpoint sends the layout already stored on the server by layoutId.
+  // Pass an explicit JSON object so Express parses req.body as {} rather than
+  // leaving it undefined for a POST with no body/content type.
+  return post(`/layout/${encodeURIComponent(layoutId)}/send`, {});
 }
 
 export async function deleteLayout(layoutId) {
