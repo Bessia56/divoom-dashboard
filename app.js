@@ -15,6 +15,10 @@ const uploadRoutes = require('./routes/upload.routes');
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
+app.use((req, res, next) => {
+  console.log('>>', req.method, req.url, req.body);
+  next();
+});
 app.use('/api', healthRoutes);
 app.use('/api/divoom', brightnessRoutes);
 app.use('/api/divoom', screenPowerRoutes);
