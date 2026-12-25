@@ -1,4 +1,6 @@
 const { mirrorMode: setMirrorMode } = require('../services/divoom.service');
+const { validate } = require('../validation/validate');
+const { mirrorModeBodySchema } = require('../validation/screen.schemas');
 
 /**
  * Контроллер управления зеркальным режимом экрана.
@@ -15,17 +17,8 @@ const { mirrorMode: setMirrorMode } = require('../services/divoom.service');
  * @module controllers/mirrorMode
  */
 async function mirrorMode(req, res) {
+  await validate(mirrorModeBodySchema, req.body);
   const { mode } = req.body;
-
-  if (
-    typeof mode !== 'number' ||
-    !Number.isFinite(mode) ||
-    (mode !== 0 && mode !== 1)
-  ) {
-    return res.status(400).json({
-      error: 'Mode must be a number between 0 and 1',
-    });
-  }
   const result = await setMirrorMode(mode);
   res.status(200).json(result);
 }

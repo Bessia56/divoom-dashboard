@@ -105,7 +105,9 @@ function createLayout(backgroundUrl) {
  */
 function deleteLayout(layoutId) {
   if (!layouts.has(layoutId)) {
-    throw new Error(`Layout with id ${layoutId} not found`);
+    const error = new Error(`Layout with id ${layoutId} not found`);
+    error.status = 404;
+    throw error;
   }
 
   return layouts.delete(layoutId);
@@ -122,7 +124,9 @@ function getLayout(layoutId) {
   const layout = layouts.get(layoutId);
 
   if (!layout) {
-    throw new Error(`Layout with id ${layoutId} not found`);
+    const error = new Error(`Layout with id ${layoutId} not found`);
+    error.status = 404;
+    throw error;
   }
 
   return layout;
@@ -208,7 +212,6 @@ async function sendLayout(layoutId) {
   return await layout.send();
 }
 
-
 /**
  * Создаёт и отправляет готовую композицию на дисплей.
  *
@@ -255,7 +258,6 @@ function updateLayoutElement(layoutId, key, options) {
   return element;
 }
 
-
 /**
  * Удаляет отдельный элемент из макета.
  *
@@ -269,15 +271,15 @@ function deleteLayoutElement(layoutId, key) {
   const isRemoved = layout.remove(key);
 
   if (!isRemoved) {
-    throw new Error(
+    const error = new Error(
       `Element with key ${key} not found in layout ${layoutId}`,
     );
+    error.status = 404;
+    throw error;
   }
 
   return isRemoved;
 }
-
-
 
 module.exports = {
   client,

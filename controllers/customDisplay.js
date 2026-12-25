@@ -1,4 +1,7 @@
 const { sendCustomDisplay } = require('../services/divoom.service');
+const { validate } = require('../validation/validate');
+const { customDisplayBodySchema } = require('../validation/layout.schemas');
+const { schemasByType } = require('../validation/displayElement.schemas');
 
 /**
  * Создаёт и отправляет готовую композицию на дисплей.
@@ -7,7 +10,12 @@ const { sendCustomDisplay } = require('../services/divoom.service');
  * @param {Object} res - HTTP-ответ.
  */
 async function customDisplayController(req, res) {
+  await validate(customDisplayBodySchema, req.body);
   const { backgroundUrl, elements } = req.body;
+
+  for (const element of elements) {
+    await validate(schemasByType[element.type], element.options);
+  }
 
   const result = await sendCustomDisplay(backgroundUrl, elements);
 

@@ -3,6 +3,8 @@ const {
   sendLayout,
   deleteLayout,
 } = require('../services/divoom.service');
+const { validate } = require('../validation/validate');
+const { layoutCreateBodySchema } = require('../validation/layout.schemas');
 
 /**
  * Создаёт новый макет дисплея.
@@ -11,7 +13,8 @@ const {
  * @param {Object} res - HTTP-ответ Express.
  * @returns {void}
  */
-function createLayoutController(req, res) {
+async function createLayoutController(req, res) {
+  await validate(layoutCreateBodySchema, req.body);
   const { backgroundUrl } = req.body;
 
   const layoutId = createLayout(backgroundUrl);
