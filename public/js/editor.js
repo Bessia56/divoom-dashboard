@@ -80,7 +80,7 @@ export function initEditor(notify) {
   let updateQueue = Promise.resolve();
   let pendingUpdates = 0;
 
-  function queueLayoutChange(id, change, successMessage, { send = true } = {}) {
+  function queueLayoutChange(id, change, successMessage, { send = false } = {}) {
     pendingUpdates += 1;
     updateActionButtons();
 
