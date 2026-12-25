@@ -300,7 +300,8 @@
               </p>
               <h2>Редактор макета</h2>
               <p class="section-description">
-                Загрузи фон, добавляй элементы и настраивай их расположение и размеры.
+                Загрузи фон, добавляй элементы и настраивай их расположение и
+                размеры.
               </p>
             </div>
           </div>
@@ -318,28 +319,61 @@
                   <strong>Выбрать изображение</strong>
                   <small>JPG, PNG или WEBP · до 10 МБ</small>
                 </label>
-                <input id="background-file" type="file"
-                  accept="image/jpeg,image/png,image/webp" hidden />
-                <p id="selected-file-name" class="selected-file-name">Файл не выбран</p>
+                <input
+                  id="background-file"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  hidden
+                />
+                <p id="selected-file-name" class="selected-file-name">
+                  Файл не выбран
+                </p>
 
                 <div class="editor-or">или ссылка</div>
-                <label class="editor-label" for="background-url">URL изображения</label>
-                <input class="editor-input" id="background-url" type="url"
-                  placeholder="https://example.com/background.jpg" />
-                <button class="editor-action secondary-action" id="use-background-url" type="button">
+                <label class="editor-label" for="background-url"
+                  >URL изображения</label
+                >
+                <input
+                  class="editor-input"
+                  id="background-url"
+                  type="url"
+                  placeholder="https://example.com/background.jpg"
+                />
+                <button
+                  class="editor-action secondary-action"
+                  id="use-background-url"
+                  type="button"
+                >
                   Использовать ссылку
                 </button>
 
-                <button class="editor-action create-action" id="create-layout" type="button" disabled>
+                <button
+                  class="editor-action create-action"
+                  id="create-layout"
+                  type="button"
+                  disabled
+                >
                   Создать макет
                 </button>
-                <button class="editor-action secondary-action" id="send-layout" type="button" disabled>
+                <button
+                  class="editor-action secondary-action"
+                  id="send-layout"
+                  type="button"
+                  disabled
+                >
                   Отправить на устройство
                 </button>
-                <button class="editor-text-action" id="delete-layout" type="button" disabled>
+                <button
+                  class="editor-text-action"
+                  id="delete-layout"
+                  type="button"
+                  disabled
+                >
                   Удалить весь макет
                 </button>
-                <p class="layout-status" id="layout-status">Сначала выбери фоновое изображение.</p>
+                <p class="layout-status" id="layout-status">
+                  Сначала выбери фоновое изображение.
+                </p>
               </section>
 
               <section class="editor-card">
@@ -356,7 +390,9 @@
                   <p>Выбери элемент на рабочей области.</p>
                 </div>
                 <div id="element-properties">
-                  <p class="empty-properties">Выбери элемент на рабочей области.</p>
+                  <p class="empty-properties">
+                    Выбери элемент на рабочей области.
+                  </p>
                 </div>
               </section>
             </aside>
@@ -372,8 +408,12 @@
 
               <div class="workspace-stage">
                 <div class="editor-canvas" id="editor-canvas">
-                  <img class="canvas-background" id="background-preview"
-                    alt="Предпросмотр фона" hidden />
+                  <img
+                    class="canvas-background"
+                    id="background-preview"
+                    alt="Предпросмотр фона"
+                    hidden
+                  />
                   <div class="canvas-placeholder" id="canvas-placeholder">
                     <span class="placeholder-icon">▧</span>
                     <strong>Здесь появится твой макет</strong>
@@ -382,12 +422,12 @@
                 </div>
               </div>
               <p class="workspace-hint">
-                Перетаскивай элементы мышью. Для изменения размера используй маркеры по углам и сторонам.
+                Перетаскивай элементы мышью. Для изменения размера используй
+                маркеры по углам и сторонам.
               </p>
             </section>
           </div>
         </section>
-
       </main>
 
       <footer class="footer">

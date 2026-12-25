@@ -1,6 +1,9 @@
 const API_URL = '/api/divoom';
 
-async function request(endpoint, { method = 'GET', data = null, isFormData = false } = {}) {
+async function request(
+  endpoint,
+  { method = 'GET', data = null, isFormData = false } = {},
+) {
   const options = { method, headers: {} };
 
   if (data !== null) {
@@ -57,7 +60,11 @@ export function setWeatherLocation(longitude, latitude) {
 export async function uploadImage(file) {
   const formData = new FormData();
   formData.append('image', file);
-  return request('/upload', { method: 'POST', data: formData, isFormData: true });
+  return request('/upload', {
+    method: 'POST',
+    data: formData,
+    isFormData: true,
+  });
 }
 
 export async function createLayout(backgroundUrl) {
@@ -66,7 +73,9 @@ export async function createLayout(backgroundUrl) {
 
 export async function addLayoutElement(layoutId, type, key, options) {
   return post(`/layout/${encodeURIComponent(layoutId)}/elements`, {
-    type, key, options,
+    type,
+    key,
+    options,
   });
 }
 
@@ -92,5 +101,7 @@ export async function sendLayout(layoutId) {
 }
 
 export async function deleteLayout(layoutId) {
-  return request(`/layout/${encodeURIComponent(layoutId)}`, { method: 'DELETE' });
+  return request(`/layout/${encodeURIComponent(layoutId)}`, {
+    method: 'DELETE',
+  });
 }

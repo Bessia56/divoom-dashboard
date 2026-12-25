@@ -10,6 +10,7 @@ const xSchema = yup
   .integer('X must be an integer')
   .min(0, 'X cannot be less than 0')
   .max(DISPLAY_WIDTH - 1, `X cannot exceed ${DISPLAY_WIDTH - 1}`);
+  
 const ySchema = yup
   .number()
   .typeError('Y must be a number')
@@ -17,6 +18,7 @@ const ySchema = yup
   .integer('Y must be an integer')
   .min(0, 'Y cannot be less than 0')
   .max(DISPLAY_HEIGHT - 1, `Y cannot exceed ${DISPLAY_HEIGHT - 1}`);
+
 const widthSchema = yup
   .number()
   .typeError('Width must be a number')
@@ -24,6 +26,7 @@ const widthSchema = yup
   .integer('Width must be an integer')
   .moreThan(0, 'Width must be greater than 0')
   .max(DISPLAY_WIDTH, `Width cannot exceed ${DISPLAY_WIDTH}`);
+  
 const heightSchema = yup
   .number()
   .typeError('Height must be a number')
@@ -32,11 +35,13 @@ const heightSchema = yup
   .moreThan(0, 'Height must be greater than 0')
   .max(DISPLAY_HEIGHT, `Height cannot exceed ${DISPLAY_HEIGHT}`);
 
+
 const alignSchema = yup
   .number()
   .typeError('Align must be a number')
   .oneOf([0, 1, 2], 'Align must be 0, 1 or 2')
   .required('Align is required');
+
 const fontSizeSchema = yup
   .number()
   .typeError('Font size must be a number')
@@ -44,6 +49,7 @@ const fontSizeSchema = yup
   .integer('Font size must be an integer')
   .min(1, 'Font size must be at least 1')
   .max(255, 'Font size cannot exceed 255');
+
 const fontIdSchema = yup
   .number()
   .typeError('Font ID must be a number')
@@ -51,12 +57,14 @@ const fontIdSchema = yup
   .integer('Font ID must be an integer')
   .min(0, 'Font ID cannot be less than 0')
   .max(255, 'Font ID cannot exceed 255');
+
 const hexColorSchema = (label) =>
   yup
     .string()
     .strict()
     .matches(/^#[0-9A-Fa-f]{6}$/, `${label} must be a HEX color`)
     .required(`${label} is required`);
+    
 const httpUrlSchema = (label) =>
   yup
     .string()

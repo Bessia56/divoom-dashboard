@@ -1,8 +1,6 @@
 {
   "permissions": {
-    "allow": [
-      "Skill(review)"
-    ]
+    "allow": ["Skill(review)"]
   },
   "$version": 4
 }

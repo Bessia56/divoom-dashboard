@@ -10,7 +10,7 @@ const {
 const {
   addLayoutElementController,
   updateLayoutElementController,
-  deleteLayoutElementController
+  deleteLayoutElementController,
 } = require('../controllers/layoutElement');
 
 // Создание макета
@@ -27,9 +27,6 @@ router.post('/layout/:layoutId/send', sendLayoutController);
 router.delete('/layout/:layoutId', deleteLayoutController);
 
 // Удаление отдельного элемента макета
-router.delete(
-  '/layout/:layoutId/elements/:key',
-  deleteLayoutElementController,
-);
+router.delete('/layout/:layoutId/elements/:key', deleteLayoutElementController);
 
 module.exports = router;
