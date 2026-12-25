@@ -58,6 +58,11 @@ app.use((err, req, res, next) => {
       error: err.message,
     });
   }
+  if (err.status === 404) {
+    return res.status(404).json({
+      error: err.message,
+    });
+  }
   if (err.status === 400) {
     return res.status(400).json({
       error: err.message,
