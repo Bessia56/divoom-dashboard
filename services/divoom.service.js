@@ -193,6 +193,60 @@ async function loadLayout(layoutId) {
 }
 
 /**
+ * Возвращает список всех макетов.
+ *
+ * @returns {Promise<Array<{id: string, backgroundUrl: string}>>}
+ */
+async function listLayouts() {
+  const rows = await db('layouts')
+    .orderBy('created_at', 'asc')
+    .select('id', 'background_url');
+
+  return rows.map((row) => ({ id: row.id, backgroundUrl: row.background_url }));
+}
+
+/**
+ * Возвращает макет с фоном и элементами.
+ *
+ * @param {string} layoutId - ID макета.
+ * @returns {Promise<Object>}
+ */
+async function getLayoutDetails(layoutId) {
+  const row = await findLayoutRow(layoutId);
+
+  const elementRows = await db('layout_elements')
+    .where({ layout_id: layoutId })
+    .orderBy('id');
+
+  return {
+    id: row.id,
+    backgroundUrl: row.background_url,
+    elements: elementRows.map((element) => ({
+      key: element.key,
+      type: element.type,
+      options: JSON.parse(element.options),
+    })),
+  };
+}
+
+/**
+ * Меняет фон существующего макета.
+ *
+ * @param {string} layoutId - ID макета.
+ * @param {string} backgroundUrl - Новый URL фона.
+ * @returns {Promise<Object>}
+ */
+async function updateLayoutBackground(layoutId, backgroundUrl) {
+  await findLayoutRow(layoutId);
+
+  await db('layouts')
+    .where({ id: layoutId })
+    .update({ background_url: backgroundUrl });
+
+  return getLayoutDetails(layoutId);
+}
+
+/**
  * Создаёт элемент дисплея указанного типа.
  *
  * @param {string} type - Тип элемента.
@@ -390,6 +444,9 @@ module.exports = {
   createLayout,
   deleteLayout,
   getLayoutElement,
+  listLayouts,
+  getLayoutDetails,
+  updateLayoutBackground,
   addLayoutElement,
   sendLayout,
   sendCustomDisplay,

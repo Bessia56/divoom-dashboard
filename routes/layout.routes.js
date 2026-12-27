@@ -13,6 +13,21 @@ const {
   deleteLayoutElementController,
 } = require('../controllers/layoutElement');
 
+const {
+  listLayoutsController,
+  getLayoutController,
+  updateLayoutBackgroundController,
+} = require('../controllers/layoutList');
+
+// Список всех макетов
+router.get('/layouts', listLayoutsController);
+
+// Макет с фоном и элементами
+router.get('/layout/:layoutId', getLayoutController);
+
+// Смена фона существующего макета
+router.patch('/layout/:layoutId', updateLayoutBackgroundController);
+
 // Создание макета
 router.post('/layout', createLayoutController);
 
