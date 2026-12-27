@@ -5,9 +5,9 @@ const {
   DisplayLayout,
 } = require('divoom-api');
 const { randomUUID } = require('crypto');
+const db = require('../db/knex');
 
 const customDisplay = new CustomDisplay();
-const layouts = new Map();
 
 /**
  * Экземпляр клиента для подключения к устройству Divoom.
@@ -81,56 +81,117 @@ async function weatherLocation(longitude, latitude) {
 }
 
 /**
- * Создаёт новый макет и сохраняет его во временном хранилище.
+ * Создаёт ошибку с HTTP-статусом 404.
+ *
+ * @param {string} message - Текст ошибки.
+ * @returns {Error}
+ */
+function notFoundError(message) {
+  const error = new Error(message);
+  error.status = 404;
+  return error;
+}
+
+/**
+ * Возвращает строку макета из базы данных.
+ *
+ * @param {string} layoutId - ID макета.
+ * @returns {Promise<Object>}
+ * @throws {Error} Если макет не найден.
+ */
+async function findLayoutRow(layoutId) {
+  const row = await db('layouts').where({ id: layoutId }).first();
+
+  if (!row) {
+    throw notFoundError(`Layout with id ${layoutId} not found`);
+  }
+
+  return row;
+}
+
+/**
+ * Создаёт новый макет и сохраняет его в базе данных.
  *
  * @param {string} backgroundUrl - URL фонового изображения.
- * @returns {string} Уникальный идентификатор созданного макета.
+ * @returns {Promise<string>} Уникальный идентификатор созданного макета.
  */
-function createLayout(backgroundUrl) {
+async function createLayout(backgroundUrl) {
   const layoutId = randomUUID();
 
-  const layout = new DisplayLayout(client, backgroundUrl);
-
-  layouts.set(layoutId, layout);
+  await db('layouts').insert({ id: layoutId, background_url: backgroundUrl });
 
   return layoutId;
 }
 
 /**
- * Удаляет макет из временного хранилища.
+ * Удаляет макет и все его элементы из базы данных.
  *
  * @param {string} layoutId - Уникальный идентификатор макета.
- * @returns {boolean} Результат удаления.
+ * @returns {Promise<boolean>} Результат удаления.
  * @throws {Error} Если макет с указанным ID не найден.
  */
-function deleteLayout(layoutId) {
-  if (!layouts.has(layoutId)) {
-    const error = new Error(`Layout with id ${layoutId} not found`);
-    error.status = 404;
-    throw error;
+async function deleteLayout(layoutId) {
+  const deleted = await db('layouts').where({ id: layoutId }).del();
+
+  if (!deleted) {
+    throw notFoundError(`Layout with id ${layoutId} not found`);
   }
 
-  return layouts.delete(layoutId);
+  return true;
 }
 
 /**
- * Получает макет из временного хранилища по его идентификатору.
+ * Получает элемент макета из базы данных.
  *
- * @param {string} layoutId - Уникальный идентификатор макета.
- * @returns {DisplayLayout} Экземпляр класса DisplayLayout.
- * @throws {Error} Если макет с указанным ID не найден.
+ * @param {string} layoutId - ID макета.
+ * @param {string} key - Ключ элемента.
+ * @returns {Promise<Object>} Строка элемента с распарсенными параметрами.
+ * @throws {Error} Если макет или элемент не найдены.
  */
-function getLayout(layoutId) {
-  const layout = layouts.get(layoutId);
+async function getLayoutElement(layoutId, key) {
+  await findLayoutRow(layoutId);
 
-  if (!layout) {
-    const error = new Error(`Layout with id ${layoutId} not found`);
-    error.status = 404;
-    throw error;
+  const row = await db('layout_elements')
+    .where({ layout_id: layoutId, key })
+    .first();
+
+  if (!row) {
+    throw notFoundError(
+      `Element with key ${key} not found in layout ${layoutId}`,
+    );
+  }
+
+  return { ...row, options: JSON.parse(row.options) };
+}
+
+/**
+ * Собирает DisplayLayout из данных базы для отправки на устройство.
+ *
+ * @param {string} layoutId - ID макета.
+ * @returns {Promise<DisplayLayout>}
+ */
+async function loadLayout(layoutId) {
+  const row = await findLayoutRow(layoutId);
+
+  const elementRows = await db('layout_elements')
+    .where({ layout_id: layoutId })
+    .orderBy('id');
+
+  const layout = new DisplayLayout(client, row.background_url);
+
+  for (const element of elementRows) {
+    layout.add(
+      await createDisplayElement(
+        element.type,
+        element.key,
+        JSON.parse(element.options),
+      ),
+    );
   }
 
   return layout;
 }
+
 /**
  * Создаёт элемент дисплея указанного типа.
  *
@@ -183,13 +244,26 @@ async function createDisplayElement(type, key, options) {
  * @returns {Promise<Object>}
  */
 async function addLayoutElement(layoutId, type, key, options) {
-  const layout = getLayout(layoutId);
+  await findLayoutRow(layoutId);
 
-  const element = await createDisplayElement(type, key, options);
+  const existing = await db('layout_elements')
+    .where({ layout_id: layoutId, key })
+    .first();
 
-  layout.add(element);
+  if (existing) {
+    const error = new Error(`Element key ${key} already exists in layout`);
+    error.status = 400;
+    throw error;
+  }
 
-  return element;
+  await db('layout_elements').insert({
+    layout_id: layoutId,
+    key,
+    type,
+    options: JSON.stringify(options),
+  });
+
+  return { key, type, options };
 }
 
 /**
@@ -199,7 +273,7 @@ async function addLayoutElement(layoutId, type, key, options) {
  * @returns {Promise<*>} Результат отправки макета.
  */
 async function sendLayout(layoutId) {
-  const layout = getLayout(layoutId);
+  const layout = await loadLayout(layoutId);
 
   const convertDisplayElement = require('divoom-api/src/converters/displayElementConverter');
 
@@ -241,21 +315,18 @@ async function sendCustomDisplay(backgroundUrl, elements) {
  * @param {string} layoutId - ID макета.
  * @param {string} key - Ключ элемента.
  * @param {Object} options - Параметры для обновления.
- * @returns {Object} Обновлённый элемент.
+ * @returns {Promise<Object>} Обновлённый элемент.
  * @throws {Error} Если макет или элемент не найдены.
  */
-function updateLayoutElement(layoutId, key, options) {
-  const layout = getLayout(layoutId);
+async function updateLayoutElement(layoutId, key, options) {
+  const element = await getLayoutElement(layoutId, key);
+  const mergedOptions = { ...element.options, ...options };
 
-  const element = layout.find(key);
+  await db('layout_elements')
+    .where({ id: element.id })
+    .update({ options: JSON.stringify(mergedOptions) });
 
-  if (!element) {
-    throw new Error(`Element with key ${key} not found in layout ${layoutId}`);
-  }
-
-  element.update(options);
-
-  return element;
+  return { key, type: element.type, options: mergedOptions };
 }
 
 /**
@@ -263,22 +334,22 @@ function updateLayoutElement(layoutId, key, options) {
  *
  * @param {string} layoutId - ID макета.
  * @param {string} key - Уникальный ключ элемента.
- * @returns {boolean} Результат удаления.
+ * @returns {Promise<boolean>} Результат удаления.
  */
-function deleteLayoutElement(layoutId, key) {
-  const layout = getLayout(layoutId);
+async function deleteLayoutElement(layoutId, key) {
+  await findLayoutRow(layoutId);
 
-  const isRemoved = layout.remove(key);
+  const deleted = await db('layout_elements')
+    .where({ layout_id: layoutId, key })
+    .del();
 
-  if (!isRemoved) {
-    const error = new Error(
+  if (!deleted) {
+    throw notFoundError(
       `Element with key ${key} not found in layout ${layoutId}`,
     );
-    error.status = 404;
-    throw error;
   }
 
-  return isRemoved;
+  return true;
 }
 
 module.exports = {
@@ -286,7 +357,6 @@ module.exports = {
   screen,
   customDisplay,
   DisplayLayout,
-  layouts,
 
   changeBrightness,
   turnOn,
@@ -297,7 +367,7 @@ module.exports = {
 
   createLayout,
   deleteLayout,
-  getLayout,
+  getLayoutElement,
   addLayoutElement,
   sendLayout,
   sendCustomDisplay,

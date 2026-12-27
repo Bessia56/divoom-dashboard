@@ -17,7 +17,7 @@ async function createLayoutController(req, res) {
   await validate(layoutCreateBodySchema, req.body);
   const { backgroundUrl } = req.body;
 
-  const layoutId = createLayout(backgroundUrl);
+  const layoutId = await createLayout(backgroundUrl);
 
   res.status(201).json({
     message: 'Layout created successfully',
@@ -64,10 +64,10 @@ async function sendLayoutController(req, res) {
  * @param {Object} res - HTTP-ответ Express.
  * @returns {void}
  */
-function deleteLayoutController(req, res) {
+async function deleteLayoutController(req, res) {
   const { layoutId } = req.params;
 
-  deleteLayout(layoutId);
+  await deleteLayout(layoutId);
 
   res.status(200).json({
     message: 'Layout deleted successfully',

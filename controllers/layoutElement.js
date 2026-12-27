@@ -2,7 +2,7 @@ const {
   addLayoutElement,
   updateLayoutElement,
   deleteLayoutElement,
-  getLayout,
+  getLayoutElement,
 } = require('../services/divoom.service');
 const { validate } = require('../validation/validate');
 const {
@@ -10,7 +10,6 @@ const {
   layoutElementUpdateBodySchema,
 } = require('../validation/layout.schemas');
 const { schemasByType } = require('../validation/displayElement.schemas');
-const yup = require('yup');
 
 /**
  * Добавляет элемент в макет дисплея.
@@ -24,13 +23,6 @@ async function addLayoutElementController(req, res) {
   await validate(layoutElementBodySchema, req.body);
   const { type, key, options } = req.body;
   await validate(schemasByType[type], options);
-
-  const layout = getLayout(layoutId);
-  if (layout.find(key)) {
-    throw new yup.ValidationError(
-      `Element key ${key} already exists in layout`,
-    );
-  }
 
   const element = await addLayoutElement(layoutId, type, key, options);
 
@@ -53,19 +45,11 @@ async function updateLayoutElementController(req, res) {
   await validate(layoutElementUpdateBodySchema, req.body);
   const { options } = req.body;
 
-  const layout = getLayout(layoutId);
-  const existingElement = layout.find(key);
-  if (!existingElement) {
-    const error = new Error(
-      `Element with key ${key} not found in layout ${layoutId}`,
-    );
-    error.status = 404;
-    throw error;
-  }
-  const mergedOptions = { ...existingElement._options, ...options };
+  const existingElement = await getLayoutElement(layoutId, key);
+  const mergedOptions = { ...existingElement.options, ...options };
   await validate(schemasByType[existingElement.type], mergedOptions);
 
-  const element = updateLayoutElement(layoutId, key, options);
+  const element = await updateLayoutElement(layoutId, key, options);
 
   res.status(200).json({
     message: 'Layout element updated successfully',
