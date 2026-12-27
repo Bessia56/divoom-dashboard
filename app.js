@@ -11,6 +11,8 @@ const weatherLocationRoutes = require('./routes/weatherLocation');
 const customDisplayRoutes = require('./routes/customDisplay.routes');
 const layoutRoutes = require('./routes/layout.routes');
 const uploadRoutes = require('./routes/upload.routes');
+const scheduleRoutes = require('./routes/schedule.routes');
+const { startScheduler } = require('./services/scheduler.service');
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
@@ -28,6 +30,7 @@ app.use('/api/divoom', weatherLocationRoutes);
 app.use('/api/divoom', customDisplayRoutes);
 app.use('/api/divoom', layoutRoutes);
 app.use('/api/divoom', uploadRoutes);
+app.use('/api/divoom', scheduleRoutes);
 
 // Error middleware
 app.use((err, req, res, next) => {
@@ -85,6 +88,7 @@ db.migrate
   .then(() => {
     app.listen(PORT, () => {
       console.log(`Server started on port ${PORT}`);
+      startScheduler();
     });
   })
   .catch((error) => {
