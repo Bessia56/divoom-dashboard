@@ -8,6 +8,7 @@ const { randomUUID } = require('crypto');
 const db = require('../db/knex');
 
 const customDisplay = new CustomDisplay();
+let coverToggle = false;
 
 /**
  * Экземпляр клиента для подключения к устройству Divoom.
@@ -337,11 +338,11 @@ async function sendLayout(layoutId) {
 
   console.log('DispList before send:', JSON.stringify(displayList, null, 2));
 
-  const hiddenElement = {
-    ID: displayList.length + 1,
-    Type: 'Text',
-    StartX: 0,
-    StartY: 0,
+  const toggleElement = {
+    ID: 999,
+    Type: 'Year',
+    StartX: -10,
+    StartY: -10,
     Width: 1,
     Height: 1,
     Align: 0,
@@ -349,19 +350,17 @@ async function sendLayout(layoutId) {
     FontID: 52,
     FontColor: '#000000',
     BgColor: '#000000',
-    TextMessage: ' ',
   };
 
-  await client.sendCommand({
+  coverToggle = !coverToggle;
+  if (coverToggle) displayList.push(toggleElement);
+
+  return await client.sendCommand({
     Command: 'Device/EnterCustomControlMode',
     BackgroudImageAddr: layout.backgroundUrl,
     BackgroudImageLocalFlag: 0,
-    DispList: [...displayList, hiddenElement],
+    DispList: displayList,
   });
-
-  await new Promise((resolve) => setTimeout(resolve, 1500));
-
-  return await layout.send();
 }
 
 /**
