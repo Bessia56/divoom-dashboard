@@ -359,6 +359,8 @@ async function sendLayout(layoutId) {
     DispList: [...displayList, hiddenElement],
   });
 
+  await new Promise((resolve) => setTimeout(resolve, 1500));
+
   return await layout.send();
 }
 
