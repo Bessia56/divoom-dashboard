@@ -79,6 +79,22 @@ function countdownText({ year, month, day }) {
 }
 
 /**
+ * Возвращает ключ текущего окна расписания по МСК (дата и начало интервала).
+ *
+ * @param {{intervalMinutes: number}} schedule - Расписание.
+ * @param {Date} [date] - Момент времени.
+ * @returns {string}
+ */
+function currentWindowKey(schedule, date = new Date()) {
+  const msk = getMskParts(date);
+  const windowStart =
+    Math.floor(msk.minutesOfDay / schedule.intervalMinutes) *
+    schedule.intervalMinutes;
+
+  return `${msk.year}-${msk.month}-${msk.day}-${windowStart}`;
+}
+
+/**
  * Определяет, какой макет и какой текст должны быть показаны в данный момент.
  * Макеты чередуются по порядку слотов, каждый интервал — следующий слот.
  *
@@ -134,11 +150,9 @@ async function applySchedule() {
 
   const schedule = toSchedule(row);
   const desired = computeDesiredState(schedule);
+  const windowKey = currentWindowKey(schedule);
 
-  if (
-    row.applied_layout_id === desired.layoutId &&
-    row.applied_text === desired.text
-  ) {
+  if (row.applied_window === windowKey) {
     return;
   }
 
@@ -169,6 +183,7 @@ async function applySchedule() {
     await db('display_schedules').where({ id: SCHEDULE_ID }).update({
       applied_layout_id: desired.layoutId,
       applied_text: desired.text,
+      applied_window: windowKey,
       last_status: 'ok',
       last_error: null,
       updated_at: db.fn.now(),
@@ -248,6 +263,7 @@ async function saveSchedule(body) {
       enabled: body.enabled === false ? 0 : 1,
       applied_layout_id: null,
       applied_text: null,
+      applied_window: null,
       last_status: null,
       last_error: null,
       updated_at: db.fn.now(),
