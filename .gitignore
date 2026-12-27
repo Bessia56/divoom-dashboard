@@ -7,6 +7,9 @@ node_modules/
 # Logs
 *.log
 
+# SQLite database
+*.sqlite3
+
 # OS files
 .DS_Store
 Thumbs.db
