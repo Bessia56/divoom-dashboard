@@ -6,6 +6,9 @@ import {
   deleteLayoutElement,
   sendLayout,
   deleteLayout,
+  listLayouts,
+  getLayout,
+  updateLayoutBackground,
 } from './api.js';
 
 const TYPES = [
@@ -80,6 +83,8 @@ export function initEditor(notify) {
   const propertiesContainer = $('element-properties');
   const status = $('layout-status');
   const caption = $('workspace-caption');
+  const layoutSelect = $('layout-select');
+  const openLayoutButton = $('open-layout');
 
   let backgroundUrl = '';
   let layoutId = null;
@@ -139,8 +144,9 @@ export function initEditor(notify) {
   };
 
   function updateActionButtons() {
-    createButton.disabled =
-      Boolean(layoutId) || (!backgroundUrl && !fileInput.files?.[0]);
+    const hasBackground = Boolean(backgroundUrl || fileInput.files?.[0]);
+    createButton.disabled = !hasBackground || pendingUpdates > 0;
+    createButton.textContent = layoutId ? 'Сохранить фон' : 'Создать макет';
     sendButton.disabled = !layoutId || pendingUpdates > 0;
     deleteButton.disabled = !layoutId || pendingUpdates > 0;
   }
@@ -463,6 +469,58 @@ export function initEditor(notify) {
     selectBackground(backgroundBlobUrl, true);
   });
 
+  async function refreshLayoutList(selectedId = '') {
+    const layouts = await listLayouts();
+    layoutSelect.innerHTML = '<option value="">Выбери макет…</option>';
+    layouts.forEach((layout, index) => {
+      const option = document.createElement('option');
+      option.value = layout.id;
+      option.textContent = `Макет ${index + 1} · ${layout.id.slice(0, 8)}`;
+      layoutSelect.appendChild(option);
+    });
+    layoutSelect.value = selectedId;
+  }
+
+  async function openLayout(id) {
+    const layout = await getLayout(id);
+    resetCanvas();
+    layoutId = layout.id;
+    backgroundUrl = layout.backgroundUrl;
+    fileInput.value = '';
+    fileName.textContent = 'Файл не выбран';
+    showBackground(layout.backgroundUrl);
+
+    layout.elements.forEach((element) => {
+      elements.set(element.key, {
+        key: element.key,
+        type: element.type,
+        options: element.options,
+      });
+      const suffix = Number(element.key.split('-').pop());
+      if (Number.isFinite(suffix)) counter = Math.max(counter, suffix);
+      drawElement(element.key);
+    });
+
+    renderTools();
+    updateActionButtons();
+    setStatus('Макет открыт. Можно менять фон, элементы и их расположение.');
+  }
+
+  openLayoutButton.addEventListener('click', async () => {
+    const id = layoutSelect.value;
+    if (!id) {
+      notify('Сначала выбери макет', 'error');
+      return;
+    }
+    try {
+      await openLayout(id);
+      notify('Макет открыт');
+    } catch (error) {
+      console.error(error);
+      notify(error.message || 'Не удалось открыть макет', 'error');
+    }
+  });
+
   createButton.addEventListener('click', async () => {
     createButton.disabled = true;
     setStatus('Создаём макет...');
@@ -474,10 +532,19 @@ export function initEditor(notify) {
         backgroundUrl = uploaded.url;
       }
       if (!backgroundUrl) throw new Error('Сначала выбери фоновое изображение');
+      if (layoutId) {
+        await updateLayoutBackground(layoutId, backgroundUrl);
+        await refreshLayoutList(layoutId);
+        updateActionButtons();
+        setStatus('Фон макета обновлён.');
+        notify('Фон макета обновлён');
+        return;
+      }
       const result = await createLayout(backgroundUrl);
       if (!result?.layoutId)
         throw new Error('Сервер не вернул идентификатор макета');
       layoutId = result.layoutId;
+      await refreshLayoutList(layoutId);
       updateActionButtons();
       renderTools();
       setStatus('Макет создан. Теперь можно добавлять элементы.');
@@ -972,4 +1039,8 @@ export function initEditor(notify) {
   renderTools();
   renderProperties();
   updateActionButtons();
+  refreshLayoutList().catch((error) => {
+    console.error(error);
+    notify('Не удалось загрузить список макетов', 'error');
+  });
 }

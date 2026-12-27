@@ -105,3 +105,18 @@ export async function deleteLayout(layoutId) {
     method: 'DELETE',
   });
 }
+
+export async function listLayouts() {
+  return request('/layouts');
+}
+
+export async function getLayout(layoutId) {
+  return request(`/layout/${encodeURIComponent(layoutId)}`);
+}
+
+export async function updateLayoutBackground(layoutId, backgroundUrl) {
+  return request(`/layout/${encodeURIComponent(layoutId)}`, {
+    method: 'PATCH',
+    data: { backgroundUrl },
+  });
+}
