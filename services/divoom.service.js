@@ -283,6 +283,28 @@ async function sendLayout(layoutId) {
 
   console.log('DispList before send:', JSON.stringify(displayList, null, 2));
 
+  const hiddenElement = {
+    ID: displayList.length + 1,
+    Type: 'Text',
+    StartX: 0,
+    StartY: 0,
+    Width: 1,
+    Height: 1,
+    Align: 0,
+    FontSize: 1,
+    FontID: 52,
+    FontColor: '#000000',
+    BgColor: '#000000',
+    TextMessage: ' ',
+  };
+
+  await client.sendCommand({
+    Command: 'Device/EnterCustomControlMode',
+    BackgroudImageAddr: layout.backgroundUrl,
+    BackgroudImageLocalFlag: 0,
+    DispList: [...displayList, hiddenElement],
+  });
+
   return await layout.send();
 }
 
