@@ -26,9 +26,11 @@ async function request(
   }
 
   if (!response.ok) {
-    throw new Error(
+    const error = new Error(
       result?.error || result?.message || `Ошибка сервера: ${response.status}`,
     );
+    error.status = response.status;
+    throw error;
   }
 
   return result;
@@ -119,4 +121,16 @@ export async function updateLayoutBackground(layoutId, backgroundUrl) {
     method: 'PATCH',
     data: { backgroundUrl },
   });
+}
+
+export async function getSchedule() {
+  return request('/schedule');
+}
+
+export async function saveSchedule(schedule) {
+  return request('/schedule', { method: 'PUT', data: schedule });
+}
+
+export async function deleteSchedule() {
+  return request('/schedule', { method: 'DELETE' });
 }

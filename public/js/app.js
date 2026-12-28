@@ -1,4 +1,5 @@
 import { initEditor } from './editor.js';
+import { initSchedule } from './schedule.js';
 import {
   changeBrightness,
   turnOn,
@@ -32,6 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   initEditor(showNotification);
+  initSchedule(showNotification);
 
   async function runAction(action, successMessage) {
     try {

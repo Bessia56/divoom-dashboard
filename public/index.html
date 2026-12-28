@@ -25,6 +25,7 @@
         <nav class="navigation">
           <a href="#dashboard" class="nav-link active">Главная</a>
           <a href="#device" class="nav-link">Устройство</a>
+          <a href="#schedule" class="nav-link">Расписание</a>
           <a href="#editor" class="nav-link">Редактор</a>
         </nav>
 
@@ -287,6 +288,145 @@
                 <span class="button-arrow">↗</span>
               </button>
             </article>
+          </div>
+        </section>
+
+        <section class="schedule-section section-block" id="schedule">
+          <div class="section-heading">
+            <div>
+              <p class="section-label">
+                <span class="label-line"></span>
+                DISPLAY ROTATION
+              </p>
+              <h2>Расписание макетов</h2>
+              <p class="section-description">
+                Собери очередь готовых макетов и выбери, как часто рамка будет
+                переключаться между ними.
+              </p>
+            </div>
+          </div>
+
+          <div class="schedule-panel">
+            <div class="schedule-builder">
+              <section class="schedule-card schedule-library">
+                <div class="schedule-card-heading">
+                  <div>
+                    <span class="schedule-step">01 · БИБЛИОТЕКА</span>
+                    <h3>Сохранённые макеты</h3>
+                  </div>
+                  <button
+                    type="button"
+                    class="schedule-icon-button"
+                    id="schedule-refresh"
+                    aria-label="Обновить список макетов"
+                    title="Обновить список"
+                  >
+                    ↻
+                  </button>
+                </div>
+                <p class="schedule-muted">
+                  Добавь макеты в очередь в нужном порядке.
+                </p>
+                <div class="schedule-layout-list" id="schedule-layout-list">
+                  <p class="schedule-empty">Загружаем макеты…</p>
+                </div>
+              </section>
+
+              <section class="schedule-card schedule-queue-card">
+                <div class="schedule-card-heading">
+                  <div>
+                    <span class="schedule-step">02 · ПОРЯДОК ПОКАЗА</span>
+                    <h3>Очередь переключения</h3>
+                  </div>
+                  <span class="schedule-count" id="schedule-count"
+                    >0 макетов</span
+                  >
+                </div>
+                <p class="schedule-muted">
+                  Перетаскивай карточки, чтобы изменить порядок.
+                </p>
+                <div class="schedule-queue" id="schedule-queue">
+                  <div class="schedule-empty">
+                    Добавь макеты из библиотеки слева.
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <aside class="schedule-settings">
+              <section class="schedule-card">
+                <span class="schedule-step">03 · ИНТЕРВАЛ</span>
+                <h3>Частота смены</h3>
+                <p class="schedule-muted">
+                  Все макеты в очереди переключаются с одинаковым интервалом.
+                </p>
+                <div class="schedule-interval-row">
+                  <label class="schedule-field" for="schedule-interval">
+                    <span>Каждые</span>
+                    <input
+                      id="schedule-interval"
+                      type="number"
+                      min="1"
+                      max="24"
+                      value="1"
+                      inputmode="numeric"
+                    />
+                  </label>
+                  <label class="schedule-field" for="schedule-unit">
+                    <span>Единицы</span>
+                    <select id="schedule-unit">
+                      <option value="minutes">минут</option>
+                      <option value="hours" selected>часов</option>
+                    </select>
+                  </label>
+                </div>
+                <label class="schedule-enabled-row" for="schedule-enabled">
+                  <span
+                    ><strong>Расписание активно</strong
+                    ><small
+                      >Выключи, чтобы временно остановить переключение.</small
+                    ></span
+                  >
+                  <input id="schedule-enabled" type="checkbox" checked />
+                </label>
+              </section>
+
+              <section class="schedule-card schedule-status-card">
+                <span class="schedule-step">СЕЙЧАС</span>
+                <h3>Состояние рамки</h3>
+                <div id="schedule-status" class="schedule-status-line">
+                  Загружаем состояние расписания…
+                </div>
+                <p class="schedule-muted" id="schedule-next-switch">
+                  Следующее переключение: —
+                </p>
+                <p class="schedule-timezone">
+                  Время расписания: Москва (Europe/Moscow)
+                </p>
+              </section>
+
+              <div class="schedule-actions">
+                <button
+                  type="button"
+                  class="button button-primary"
+                  id="schedule-save"
+                >
+                  Сохранить расписание <span class="button-arrow">↗</span>
+                </button>
+                <button
+                  type="button"
+                  class="schedule-delete"
+                  id="schedule-delete"
+                  hidden
+                >
+                  Удалить расписание
+                </button>
+                <p class="schedule-save-note">
+                  Если расписание включено, после сохранения текущий слот будет
+                  отправлен на рамку.
+                </p>
+              </div>
+            </aside>
           </div>
         </section>
 
