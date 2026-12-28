@@ -79,6 +79,30 @@ function countdownText({ year, month, day }) {
 }
 
 /**
+ * Formats a slot-specific countdown. Dates are stored as ISO instants; all
+ * schedule boundaries and displayed countdown values use Moscow time.
+ */
+function configuredCountdownText(countdown, date = new Date()) {
+  const targetTime = Date.parse(countdown.targetAt);
+  const startTime = countdown.startAt ? Date.parse(countdown.startAt) : null;
+  const now = date.getTime();
+
+  if (startTime !== null && now < startTime) return countdown.beforeStartText;
+  if (now >= targetTime) return countdown.completedText;
+
+  const totalSeconds = Math.ceil((targetTime - now) / 1000);
+  const values = {
+    days: Math.floor(totalSeconds / 86400),
+    hours: Math.floor((totalSeconds % 86400) / 3600),
+    minutes: Math.floor((totalSeconds % 3600) / 60),
+  };
+
+  return countdown.template.replace(/\{(days|hours|minutes)\}/g, (_, unit) =>
+    String(values[unit]),
+  );
+}
+
+/**
  * Возвращает ключ текущего окна расписания по МСК (дата и начало интервала).
  *
  * @param {{intervalMinutes: number}} schedule - Расписание.
@@ -90,8 +114,30 @@ function currentWindowKey(schedule, date = new Date()) {
   const windowStart =
     Math.floor(msk.minutesOfDay / schedule.intervalMinutes) *
     schedule.intervalMinutes;
+  const index =
+    Math.floor(msk.minutesOfDay / schedule.intervalMinutes) %
+    schedule.slots.length;
+  const countdown = schedule.slots[index]?.countdown;
+  const countdownState =
+    countdown?.mode === 'custom'
+      ? countdown.startAt && date.getTime() < Date.parse(countdown.startAt)
+        ? 'before-start'
+        : date.getTime() < Date.parse(countdown.targetAt)
+          ? 'running'
+          : 'completed'
+      : '';
+  const countdownWindow =
+    countdown?.mode === 'custom' && countdownState === 'running'
+      ? Math.ceil(
+          (Date.parse(countdown.targetAt) - date.getTime()) /
+            (countdown.updateEveryMinutes * 60000),
+        )
+      : null;
 
-  return `${msk.year}-${msk.month}-${msk.day}-${windowStart}`;
+  const baseWindow = `${msk.year}-${msk.month}-${msk.day}-${windowStart}`;
+  return countdown?.mode === 'custom'
+    ? `${baseWindow}-${index}-${countdownWindow}-${countdownState}`
+    : baseWindow;
 }
 
 /**
@@ -112,7 +158,10 @@ function computeDesiredState(schedule, date = new Date()) {
   return {
     layoutId: slot.layoutId,
     textElementKey: slot.textElementKey,
-    text: countdownText(msk),
+    text:
+      slot.countdown?.mode === 'custom'
+        ? configuredCountdownText(slot.countdown, date)
+        : countdownText(msk),
   };
 }
 
@@ -261,15 +310,17 @@ async function saveSchedule(body) {
       slots: JSON.stringify(body.slots),
       interval_minutes: body.intervalMinutes,
       enabled: body.enabled === false ? 0 : 1,
-      applied_layout_id: null,
-      applied_text: null,
       applied_window: null,
-      last_status: null,
-      last_error: null,
       updated_at: db.fn.now(),
     })
     .onConflict('id')
-    .merge();
+    .merge([
+      'slots',
+      'interval_minutes',
+      'enabled',
+      'applied_window',
+      'updated_at',
+    ]);
 
   enqueue(applySchedule);
 
@@ -312,6 +363,7 @@ module.exports = {
   startScheduler,
   computeDesiredState,
   countdownText,
+  configuredCountdownText,
   saveSchedule,
   getSchedule,
   deleteSchedule,

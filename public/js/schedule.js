@@ -34,6 +34,105 @@ function getMoscowParts(date) {
   return Object.fromEntries(values.map(({ type, value }) => [type, value]));
 }
 
+function toMoscowInputValue(date) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(date);
+  const values = Object.fromEntries(
+    parts.map(({ type, value }) => [type, value]),
+  );
+  return `${values.year}-${values.month}-${values.day}T${values.hour}:${values.minute}`;
+}
+
+function fromMoscowInputValue(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
+  if (!match) return null;
+  const [, year, month, day, hour, minute] = match.map(Number);
+  const wallClock = Date.UTC(year, month - 1, day, hour, minute);
+  const formatter = new Intl.DateTimeFormat('en-CA', {
+    timeZone: TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  });
+  const offsetParts = Object.fromEntries(
+    formatter
+      .formatToParts(new Date(wallClock))
+      .map(({ type, value }) => [type, value]),
+  );
+  const timezoneWallClock = Date.UTC(
+    Number(offsetParts.year),
+    Number(offsetParts.month) - 1,
+    Number(offsetParts.day),
+    Number(offsetParts.hour),
+    Number(offsetParts.minute),
+  );
+  const timestamp = wallClock - (timezoneWallClock - wallClock);
+  const values = Object.fromEntries(
+    formatter
+      .formatToParts(new Date(timestamp))
+      .map(({ type, value }) => [type, value]),
+  );
+  if (
+    !Number.isFinite(wallClock) ||
+    values.year !== String(year).padStart(4, '0') ||
+    values.month !== String(month).padStart(2, '0') ||
+    values.day !== String(day).padStart(2, '0') ||
+    values.hour !== String(hour).padStart(2, '0') ||
+    values.minute !== String(minute).padStart(2, '0')
+  ) {
+    return null;
+  }
+  return new Date(timestamp).toISOString();
+}
+
+function createField(labelText, input) {
+  const label = document.createElement('label');
+  label.className = 'schedule-countdown-field';
+  const labelTextNode = document.createElement('span');
+  labelTextNode.textContent = labelText;
+  label.append(labelTextNode, input);
+  return label;
+}
+
+function createCountdownInput(type, value, placeholder = '') {
+  const input = document.createElement('input');
+  input.type = type;
+  input.className = 'schedule-countdown-input';
+  input.value = value;
+  input.placeholder = placeholder;
+  if (type === 'text') input.maxLength = 200;
+  if (type === 'number') {
+    input.min = '1';
+    input.max = '1440';
+    input.step = '1';
+  }
+  return input;
+}
+
+function defaultCountdownSettings() {
+  const target = new Date(Date.now() + 30 * 86400000);
+  target.setUTCSeconds(0, 0);
+  return {
+    mode: 'custom',
+    targetAt: fromMoscowInputValue(toMoscowInputValue(target)),
+    startAt: '',
+    updateEveryMinutes: 60,
+    template: 'До события {days} д. {hours} ч.!',
+    beforeStartText: 'Скоро будет событие!',
+    completedText: 'Событие наступило!',
+  };
+}
+
 function createIconButton(label, icon, onClick, disabled = false) {
   const button = document.createElement('button');
   button.type = 'button';
@@ -269,6 +368,144 @@ export function initSchedule(notify) {
       keyLabel.appendChild(keySelect);
       detail.appendChild(keyLabel);
 
+      const countdownDetails = document.createElement('details');
+      countdownDetails.className = 'schedule-countdown-details';
+      const countdownSummary = document.createElement('summary');
+      countdownSummary.textContent = 'Настроить отсчёт';
+      countdownDetails.appendChild(countdownSummary);
+
+      const countdownModeLabel = document.createElement('label');
+      countdownModeLabel.className = 'schedule-countdown-field';
+      const countdownModeTitle = document.createElement('span');
+      countdownModeTitle.textContent = 'Режим текста';
+      const countdownMode = document.createElement('select');
+      countdownMode.className = 'schedule-countdown-input';
+      countdownMode.add(new Option('До Нового года (как сейчас)', 'new-year'));
+      countdownMode.add(new Option('До своей даты', 'custom'));
+      countdownMode.value =
+        slot.countdown?.mode === 'custom' ? 'custom' : 'new-year';
+      countdownModeLabel.append(countdownModeTitle, countdownMode);
+      countdownDetails.appendChild(countdownModeLabel);
+
+      function renderCountdownFields() {
+        countdownDetails
+          .querySelectorAll('.schedule-countdown-custom-fields')
+          .forEach((node) => node.remove());
+        if (countdownMode.value !== 'custom') {
+          queue[index].countdown = { mode: 'new-year' };
+          return;
+        }
+
+        const settings =
+          slot.countdown?.mode === 'custom'
+            ? { ...defaultCountdownSettings(), ...slot.countdown }
+            : defaultCountdownSettings();
+        queue[index].countdown = settings;
+        const fields = document.createElement('div');
+        fields.className = 'schedule-countdown-custom-fields';
+
+        const targetInput = createCountdownInput(
+          'datetime-local',
+          toMoscowInputValue(new Date(settings.targetAt)),
+        );
+        targetInput.addEventListener('input', () => {
+          const iso = fromMoscowInputValue(targetInput.value);
+          targetInput.setCustomValidity(
+            iso ? '' : 'Укажи корректную дату и время Москвы',
+          );
+          if (iso) queue[index].countdown.targetAt = iso;
+        });
+        fields.appendChild(
+          createField('Дата и время события (Москва)', targetInput),
+        );
+
+        const startInput = createCountdownInput(
+          'datetime-local',
+          settings.startAt
+            ? toMoscowInputValue(new Date(settings.startAt))
+            : '',
+        );
+        startInput.addEventListener('input', () => {
+          const iso = startInput.value
+            ? fromMoscowInputValue(startInput.value)
+            : null;
+          startInput.setCustomValidity(
+            startInput.value && !iso
+              ? 'Укажи корректную дату и время Москвы'
+              : '',
+          );
+          if (!startInput.value || iso) queue[index].countdown.startAt = iso;
+        });
+        fields.appendChild(
+          createField('Начать отсчёт (необязательно)', startInput),
+        );
+
+        const intervalInput = createCountdownInput(
+          'number',
+          settings.updateEveryMinutes,
+        );
+        intervalInput.addEventListener('input', () => {
+          queue[index].countdown.updateEveryMinutes = Number(
+            intervalInput.value,
+          );
+        });
+        fields.appendChild(
+          createField('Обновлять каждые (минут)', intervalInput),
+        );
+
+        const templateInput = createCountdownInput(
+          'text',
+          settings.template,
+          'До события {days} дней!',
+        );
+        templateInput.addEventListener('input', () => {
+          queue[index].countdown.template = templateInput.value;
+        });
+        const templateField = createField(
+          'Шаблон ({days}, {hours}, {minutes})',
+          templateInput,
+        );
+        const tokensHint = document.createElement('small');
+        tokensHint.className = 'schedule-countdown-hint';
+        tokensHint.textContent =
+          'Подстановки можно сочетать, например: {days} д. {hours} ч. {minutes} мин. Обновляется с заданной периодичностью.';
+        templateField.appendChild(tokensHint);
+        fields.appendChild(templateField);
+
+        const beforeInput = createCountdownInput(
+          'text',
+          settings.beforeStartText,
+        );
+        beforeInput.addEventListener('input', () => {
+          queue[index].countdown.beforeStartText = beforeInput.value;
+        });
+        fields.appendChild(createField('Текст до начала отсчёта', beforeInput));
+
+        const completedInput = createCountdownInput(
+          'text',
+          settings.completedText,
+        );
+        completedInput.addEventListener('input', () => {
+          queue[index].countdown.completedText = completedInput.value;
+        });
+        fields.appendChild(createField('Текст после даты', completedInput));
+        countdownDetails.appendChild(fields);
+      }
+
+      countdownMode.addEventListener('change', () => {
+        if (
+          countdownMode.value === 'custom' &&
+          slot.countdown?.mode !== 'custom'
+        ) {
+          slot.countdown = defaultCountdownSettings();
+        } else if (countdownMode.value === 'new-year') {
+          slot.countdown = { mode: 'new-year' };
+        }
+        renderQueue();
+      });
+      renderCountdownFields();
+      detail.appendChild(countdownDetails);
+
       const controls = document.createElement('div');
       controls.className = 'schedule-item-controls';
       controls.append(
@@ -365,8 +602,9 @@ export function initSchedule(notify) {
     try {
       const schedule = await getSchedule();
       scheduleExists = true;
+      const previousAppliedLayoutId = appliedLayoutId;
       updateStatus(schedule);
-      renderQueue();
+      if (previousAppliedLayoutId !== appliedLayoutId) renderQueue();
     } catch (error) {
       if (error.status === 404) {
         scheduleExists = false;
@@ -394,6 +632,11 @@ export function initSchedule(notify) {
   }
 
   saveButton.addEventListener('click', async () => {
+    const invalidInput = queueNode.querySelector(':invalid');
+    if (invalidInput) {
+      invalidInput.reportValidity();
+      return;
+    }
     const intervalMinutes = getIntervalMinutes();
     if (!queue.length) {
       notify('Добавь хотя бы один макет в очередь', 'error');
@@ -410,13 +653,33 @@ export function initSchedule(notify) {
       );
       return;
     }
+    for (const [index, slot] of queue.entries()) {
+      if (slot.countdown?.mode !== 'custom') continue;
+      const countdown = slot.countdown;
+      if (
+        !countdown.targetAt ||
+        !Number.isFinite(Date.parse(countdown.targetAt)) ||
+        !Number.isInteger(countdown.updateEveryMinutes) ||
+        countdown.updateEveryMinutes < 1 ||
+        countdown.updateEveryMinutes > 1440 ||
+        !countdown.template?.trim() ||
+        !countdown.beforeStartText?.trim() ||
+        !countdown.completedText?.trim() ||
+        (countdown.startAt &&
+          Date.parse(countdown.startAt) >= Date.parse(countdown.targetAt))
+      ) {
+        notify(`Проверь настройки отсчёта в макете ${index + 1}`, 'error');
+        return;
+      }
+    }
 
     saveButton.disabled = true;
     try {
       const response = await saveSchedule({
-        slots: queue.map(({ layoutId, textElementKey }) => ({
+        slots: queue.map(({ layoutId, textElementKey, countdown }) => ({
           layoutId,
           textElementKey,
+          ...(countdown ? { countdown } : {}),
         })),
         intervalMinutes,
         enabled: enabledInput.checked,
@@ -497,8 +760,14 @@ export function initSchedule(notify) {
       notify('Не удалось загрузить расписание', 'error');
     });
 
+  let statusRefreshInProgress = false;
   window.setInterval(() => {
     updateNextSwitch();
-    if (scheduleExists) refreshScheduleStatus();
+    if (scheduleExists && !statusRefreshInProgress) {
+      statusRefreshInProgress = true;
+      refreshScheduleStatus().finally(() => {
+        statusRefreshInProgress = false;
+      });
+    }
   }, 15000);
 }
