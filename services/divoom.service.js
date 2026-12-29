@@ -6,6 +6,7 @@ const {
 } = require('divoom-api');
 const { randomUUID } = require('crypto');
 const db = require('../db/knex');
+const { resolveUploadedAssetUrl } = require('./public-url.service');
 
 const customDisplay = new CustomDisplay();
 
@@ -177,7 +178,10 @@ async function loadLayout(layoutId) {
     .where({ layout_id: layoutId })
     .orderBy('id');
 
-  const layout = new DisplayLayout(client, row.background_url);
+  const layout = new DisplayLayout(
+    client,
+    resolveUploadedAssetUrl(row.background_url),
+  );
 
   for (const element of elementRows) {
     layout.add(
@@ -202,7 +206,10 @@ async function listLayouts() {
     .orderBy('created_at', 'asc')
     .select('id', 'background_url');
 
-  return rows.map((row) => ({ id: row.id, backgroundUrl: row.background_url }));
+  return rows.map((row) => ({
+    id: row.id,
+    backgroundUrl: resolveUploadedAssetUrl(row.background_url),
+  }));
 }
 
 /**
@@ -220,7 +227,7 @@ async function getLayoutDetails(layoutId) {
 
   return {
     id: row.id,
-    backgroundUrl: row.background_url,
+    backgroundUrl: resolveUploadedAssetUrl(row.background_url),
     elements: elementRows.map((element) => ({
       key: element.key,
       type: element.type,
@@ -340,7 +347,10 @@ async function sendLayout(layoutId) {
  * @returns {Promise<Object>}
  */
 async function sendCustomDisplay(backgroundUrl, elements) {
-  const layout = new DisplayLayout(client, backgroundUrl);
+  const layout = new DisplayLayout(
+    client,
+    resolveUploadedAssetUrl(backgroundUrl),
+  );
 
   for (const item of elements) {
     const element = await createDisplayElement(

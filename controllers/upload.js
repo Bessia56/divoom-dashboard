@@ -2,6 +2,7 @@ const path = require('path');
 const { randomUUID } = require('crypto');
 
 const multer = require('multer');
+const { getUploadedAssetUrl } = require('../services/public-url.service');
 
 const uploadDirectory = path.join(__dirname, '../public/uploads');
 
@@ -47,7 +48,7 @@ function uploadImageController(req, res) {
     });
   }
 
-  const imageUrl = `${req.protocol}://${req.get('host')}/uploads/${req.file.filename}`;
+  const imageUrl = getUploadedAssetUrl(req.file.filename);
 
   res.status(201).json({
     message: 'Изображение успешно загружено',
