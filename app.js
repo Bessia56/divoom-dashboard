@@ -15,6 +15,7 @@ const layoutRoutes = require('./routes/layout.routes');
 const uploadRoutes = require('./routes/upload.routes');
 const scheduleRoutes = require('./routes/schedule.routes');
 const { startScheduler } = require('./services/scheduler.service');
+const { getPublicBaseUrl } = require('./services/public-url.service');
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
@@ -90,6 +91,11 @@ db.migrate
   .then(() => {
     app.listen(PORT, () => {
       console.log(`Server started on port ${PORT}`);
+      console.log(`PORT=${PORT}`);
+      console.log(
+        `PUBLIC_BASE_URL=${process.env.PUBLIC_BASE_URL?.trim() || '(not set; automatic detection)'}`,
+      );
+      console.log(`Effective public URL=${getPublicBaseUrl()}`);
       startScheduler();
     });
   })
